@@ -1,0 +1,120 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+
+{% block title %}Buyurtmalar{% endblock %}
+{% block page_title %}Buyurtmalar boshqaruvi{% endblock %}
+
+{% block content %}
+
+<!-- Status filter chips -->
+<div style="display:flex;gap:var(--sp-3);margin-bottom:var(--sp-5);flex-wrap:wrap">
+  <a href="{% url 'admin_orders' %}" class="chip {% if not status_filter %}active{% endif %}">
+    Hammasi ({{ order_counts.pending|add:order_counts.active|add:order_counts.completed|add:order_counts.cancelled|add:order_counts.disputed|add:order_counts.revision }})
+  </a>
+  {% for s_key, s_label in status_choices %}
+  <a href="{% url 'admin_orders' %}?status={{ s_key }}" class="chip {% if status_filter == s_key %}active{% endif %}">
+    {{ s_label }} ({{ order_counts|default_if_none:0 }})
+  </a>
+  {% endfor %}
+</div>
+
+<!-- Search -->
+<div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-xl);padding:var(--sp-4) var(--sp-5);margin-bottom:var(--sp-6)">
+  <form method="GET" style="display:flex;gap:var(--sp-4);align-items:center">
+    {% if status_filter %}<input type="hidden" name="status" value="{{ status_filter }}">{% endif %}
+    <div style="position:relative;flex:1">
+      <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text-muted)">🔍</span>
+      <input type="text" name="q" value="{{ query }}" class="input" placeholder="Buyurtma raqami, client, freelancer, xizmat…" style="padding-left:40px">
+    </div>
+    <button type="submit" class="btn btn-primary btn-sm">Qidirish</button>
+    {% if query %}<a href="{% url 'admin_orders' %}{% if status_filter %}?status={{ status_filter }}{% endif %}" class="btn btn-ghost btn-sm">✕</a>{% endif %}
+  </form>
+</div>
+
+<!-- Table -->
+<div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-2xl);overflow:hidden">
+  <div style="overflow-x:auto">
+    <table style="width:100%;border-collapse:collapse">
+      <thead>
+        <tr style="background:var(--neutral-50)">
+          <th style="padding:var(--sp-4) var(--sp-5);text-align:left;font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase">#</th>
+          <th style="padding:var(--sp-4) var(--sp-5);text-align:left;font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase">Xizmat</th>
+          <th style="padding:var(--sp-4) var(--sp-5);text-align:left;font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase">Client</th>
+          <th style="padding:var(--sp-4) var(--sp-5);text-align:left;font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase">Freelancer</th>
+          <th style="padding:var(--sp-4) var(--sp-5);text-align:right;font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase">Summa</th>
+          <th style="padding:var(--sp-4) var(--sp-5);text-align:center;font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase">Holat</th>
+          <th style="padding:var(--sp-4) var(--sp-5);text-align:center;font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase">Sana</th>
+          <th style="padding:var(--sp-4) var(--sp-5);text-align:center;font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase">Amal</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+        <tr style="border-top:1px solid var(--border)" class="animate-on-scroll">
+          <td style="padding:var(--sp-4) var(--sp-5);font-size:var(--fs-sm);font-weight:600;color:var(--brand-primary)">
+            {{ order.order_number }}
+          </td>
+          <td style="padding:var(--sp-4) var(--sp-5)">
+            <div style="font-size:var(--fs-sm);font-weight:600;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+              {{ order.service.title }}
+            </div>
+            {% if order.package %}
+            <div style="font-size:10px;color:var(--text-muted)">{{ order.package.get_tier_display }}</div>
+            {% endif %}
+          </td>
+          <td style="padding:var(--sp-4) var(--sp-5)">
+            <div style="display:flex;align-items:center;gap:var(--sp-2)">
+              <div class="avatar" style="width:26px;height:26px;font-size:10px">
+                {% if order.client.profile %}{{ order.client.profile.get_initials }}{% endif %}
+              </div>
+              <span style="font-size:var(--fs-sm)">{{ order.client.get_full_name|default:order.client.username }}</span>
+            </div>
+          </td>
+          <td style="padding:var(--sp-4) var(--sp-5)">
+            <div style="display:flex;align-items:center;gap:var(--sp-2)">
+              <div class="avatar" style="width:26px;height:26px;font-size:10px">
+                {% if order.freelancer.profile %}{{ order.freelancer.profile.get_initials }}{% endif %}
+              </div>
+              <span style="font-size:var(--fs-sm)">{{ order.freelancer.get_full_name|default:order.freelancer.username }}</span>
+            </div>
+          </td>
+          <td style="padding:var(--sp-4) var(--sp-5);text-align:right;font-weight:700;font-size:var(--fs-sm)">
+            ${{ order.amount }}
+          </td>
+          <td style="padding:var(--sp-4) var(--sp-5);text-align:center">
+            <span style="font-size:11px;padding:3px 10px;border-radius:20px;font-weight:600;
+              {% if order.status == 'completed' %}background:rgba(34,197,94,.12);color:#22c55e;
+              {% elif order.status == 'active' %}background:rgba(59,130,246,.12);color:#3b82f6;
+              {% elif order.status == 'pending' %}background:rgba(234,179,8,.12);color:#eab308;
+              {% elif order.status == 'cancelled' %}background:rgba(239,68,68,.12);color:#ef4444;
+              {% elif order.status == 'disputed' %}background:rgba(249,115,22,.12);color:#f97316;
+              {% else %}background:rgba(168,85,247,.12);color:#a855f7;{% endif %}">
+              {{ order.get_status_display }}
+            </span>
+          </td>
+          <td style="padding:var(--sp-4) var(--sp-5);text-align:center;font-size:var(--fs-xs);color:var(--text-muted)">
+            {{ order.created_at|date:"d.m.Y" }}
+          </td>
+          <td style="padding:var(--sp-4) var(--sp-5);text-align:center">
+            <form method="POST" style="display:inline">
+              {% csrf_token %}
+              <input type="hidden" name="order_id" value="{{ order.id }}">
+              <select name="new_status" onchange="this.form.submit()" class="input" style="padding:4px 8px;font-size:11px;height:auto">
+                <option value="">Holat</option>
+                {% for s_key, s_label in status_choices %}
+                <option value="{{ s_key }}" {% if order.status == s_key %}disabled{% endif %}>{{ s_label }}</option>
+                {% endfor %}
+              </select>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" style="text-align:center;padding:var(--sp-12);color:var(--text-muted)">Buyurtma topilmadi</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div style="padding:var(--sp-4) var(--sp-5);border-top:1px solid var(--border);font-size:var(--fs-xs);color:var(--text-muted)">
+    Jami: {{ orders|length }} ta buyurtma ko'rsatilmoqda
+  </div>
+</div>
+{% endblock %}

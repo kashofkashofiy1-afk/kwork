@@ -1,0 +1,150 @@
+/* ============================================
+   FREELANCE PLATFORM — CSS VARIABLES & RESET
+   ============================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+
+:root {
+  /* ── Brand Colors ── */
+  --brand-primary:    #5B5BD6;
+  --brand-primary-dk: #4747B8;
+  --brand-primary-lt: #7B7BE8;
+  --brand-accent:     #FF6154;
+  --brand-accent-dk:  #E04E42;
+  --brand-green:      #22C55E;
+  --brand-yellow:     #F59E0B;
+  --brand-teal:       #06B6D4;
+
+  /* ── Neutral Palette ── */
+  --neutral-0:   #FFFFFF;
+  --neutral-50:  #FAFAF8;
+  --neutral-100: #F4F4F0;
+  --neutral-150: #EEEEE8;
+  --neutral-200: #E2E2DA;
+  --neutral-300: #C8C8BC;
+  --neutral-400: #A8A898;
+  --neutral-500: #888878;
+  --neutral-600: #666658;
+  --neutral-700: #444438;
+  --neutral-800: #282820;
+  --neutral-900: #141410;
+
+  /* ── Dark Sidebar ── */
+  --sidebar-bg:       #0D0D1A;
+  --sidebar-hover:    #1A1A2E;
+  --sidebar-active:   #252540;
+  --sidebar-border:   #1E1E35;
+  --sidebar-text:     #A0A0C0;
+  --sidebar-text-act: #FFFFFF;
+
+  /* ── Semantic ── */
+  --bg-page:      var(--neutral-50);
+  --bg-card:      var(--neutral-0);
+  --bg-surface:   var(--neutral-100);
+  --text-primary: var(--neutral-900);
+  --text-secondary: var(--neutral-500);
+  --text-muted:   var(--neutral-400);
+  --border:       var(--neutral-200);
+  --border-hover: var(--neutral-300);
+
+  /* ── Shadow ── */
+  --shadow-xs:  0 1px 2px rgba(0,0,0,.05);
+  --shadow-sm:  0 2px 8px rgba(0,0,0,.06), 0 1px 3px rgba(0,0,0,.04);
+  --shadow-md:  0 4px 16px rgba(0,0,0,.08), 0 2px 6px rgba(0,0,0,.04);
+  --shadow-lg:  0 8px 32px rgba(0,0,0,.10), 0 4px 12px rgba(0,0,0,.06);
+  --shadow-xl:  0 16px 48px rgba(0,0,0,.12), 0 8px 20px rgba(0,0,0,.08);
+  --shadow-brand: 0 8px 24px rgba(91,91,214,.30);
+
+  /* ── Typography ── */
+  --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-body:    'Plus Jakarta Sans', system-ui, sans-serif;
+
+  --fs-xs:   0.75rem;
+  --fs-sm:   0.875rem;
+  --fs-base: 1rem;
+  --fs-lg:   1.125rem;
+  --fs-xl:   1.25rem;
+  --fs-2xl:  1.5rem;
+  --fs-3xl:  1.875rem;
+  --fs-4xl:  2.25rem;
+  --fs-5xl:  3rem;
+  --fs-6xl:  3.75rem;
+
+  --fw-light:    300;
+  --fw-regular:  400;
+  --fw-medium:   500;
+  --fw-semibold: 600;
+  --fw-bold:     700;
+  --fw-extrabold:800;
+
+  --lh-tight:  1.2;
+  --lh-snug:   1.35;
+  --lh-normal: 1.5;
+  --lh-relaxed:1.65;
+
+  /* ── Spacing ── */
+  --sp-1:  0.25rem;
+  --sp-2:  0.5rem;
+  --sp-3:  0.75rem;
+  --sp-4:  1rem;
+  --sp-5:  1.25rem;
+  --sp-6:  1.5rem;
+  --sp-8:  2rem;
+  --sp-10: 2.5rem;
+  --sp-12: 3rem;
+  --sp-16: 4rem;
+  --sp-20: 5rem;
+  --sp-24: 6rem;
+  --sp-32: 8rem;
+
+  /* ── Radius ── */
+  --r-sm:   4px;
+  --r-md:   8px;
+  --r-lg:   12px;
+  --r-xl:   16px;
+  --r-2xl:  24px;
+  --r-3xl:  32px;
+  --r-full: 9999px;
+
+  /* ── Transition ── */
+  --t-fast:   0.15s ease;
+  --t-normal: 0.25s ease;
+  --t-slow:   0.4s ease;
+  --t-spring: 0.35s cubic-bezier(.34,1.56,.64,1);
+
+  /* ── Layout ── */
+  --sidebar-w:    260px;
+  --topbar-h:     64px;
+  --content-max:  1280px;
+}
+
+/* ── RESET ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-normal);
+  color: var(--text-primary);
+  background: var(--bg-page);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+img { display: block; max-width: 100%; }
+a  { color: inherit; text-decoration: none; }
+button { font-family: inherit; cursor: pointer; border: none; background: none; }
+input, textarea, select { font-family: inherit; }
+ul, ol { list-style: none; }
+h1,h2,h3,h4,h5,h6 {
+  font-family: var(--font-display);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-tight);
+  color: var(--text-primary);
+}

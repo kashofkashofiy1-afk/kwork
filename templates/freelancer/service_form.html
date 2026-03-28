@@ -1,0 +1,175 @@
+{% extends 'freelancer/base.html' %}
+{% load static %}
+{% block title %}{% if service %}Xizmatni tahrirlash{% else %}Xizmat yaratish{% endif %}{% endblock %}
+{% block page_title %}{% if service %}Xizmatni tahrirlash{% else %}Yangi xizmat yaratish{% endif %}{% endblock %}
+
+{% block content %}
+<div style="max-width:760px;margin:0 auto">
+  <form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <!-- Asosiy ma'lumotlar -->
+    <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-2xl);padding:var(--sp-6);margin-bottom:var(--sp-5)">
+      <h2 style="font-size:var(--fs-lg);font-weight:700;margin-bottom:var(--sp-5)">📝 Asosiy ma'lumotlar</h2>
+
+      <div style="margin-bottom:var(--sp-4)">
+        <label class="label">Xizmat sarlavhasi *</label>
+        <input type="text" name="title" class="input" required maxlength="255"
+               placeholder="Masalan: Professional Django web sayt yarataman"
+               value="{% if service %}{{ service.title }}{% else %}{{ post.title|default:'' }}{% endif %}">
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-4);margin-bottom:var(--sp-4)">
+        <div>
+          <label class="label">Kategoriya</label>
+          <select name="category" class="input">
+            <option value="">Kategoriya tanlang</option>
+            {% for cat in categories %}
+            <option value="{{ cat.id }}"
+              {% if service and service.category_id == cat.id %}selected{% endif %}>
+              {{ cat.icon }} {{ cat.name }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="label">Teglar (vergul bilan)</label>
+          <input type="text" name="tags" class="input" placeholder="django, python, web, api"
+                 value="{% if service %}{{ service.tags }}{% else %}{{ post.tags|default:'' }}{% endif %}">
+        </div>
+      </div>
+
+      <div style="margin-bottom:var(--sp-4)">
+        <label class="label">Batafsil tavsif *</label>
+        <textarea name="description" class="input" rows="6" required
+                  placeholder="Xizmat haqida batafsil yozing: nima qilasiz, qanday natija kutiladi, tajribangiz..."
+                  style="resize:vertical">{% if service %}{{ service.description }}{% else %}{{ post.description|default:'' }}{% endif %}</textarea>
+      </div>
+
+      <div>
+        <label class="label">Cover rasm</label>
+        {% if service and service.cover_image %}
+        <div style="margin-bottom:var(--sp-2)">
+          <img src="{{ service.cover_image.url }}" style="height:80px;border-radius:var(--r-lg);object-fit:cover">
+          <span style="font-size:var(--fs-xs);color:var(--text-muted);margin-left:var(--sp-2)">Joriy rasm</span>
+        </div>
+        {% endif %}
+        <input type="file" name="cover_image" class="input" accept="image/*" style="padding:var(--sp-2)">
+      </div>
+    </div>
+
+    <!-- Paketlar -->
+    <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-2xl);padding:var(--sp-6);margin-bottom:var(--sp-5)">
+      <h2 style="font-size:var(--fs-lg);font-weight:700;margin-bottom:var(--sp-2)">📦 Narx paketlari</h2>
+      <p style="font-size:var(--fs-sm);color:var(--text-muted);margin-bottom:var(--sp-5)">Kamida bitta paket kiritish shart. Narx kiritilmagan paketlar saqlanmaydi.</p>
+
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-4)">
+
+        <!-- Basic -->
+        <div style="border:1px solid var(--border);border-radius:var(--r-xl);padding:var(--sp-4);background:rgba(180,180,180,.12)">
+          <div style="font-size:24px;margin-bottom:var(--sp-2)">🥉</div>
+          <div style="font-weight:700;margin-bottom:var(--sp-3)">Basic paketi</div>
+          <div style="margin-bottom:var(--sp-2)">
+            <label class="label" style="font-size:11px">Paket nomi</label>
+            <input type="text" name="basic_title" class="input" style="padding:var(--sp-2) var(--sp-3);font-size:var(--fs-sm)" placeholder="Basic"
+                   value="{% if packages and packages.basic %}{{ packages.basic.title }}{% endif %}">
+          </div>
+          <div style="margin-bottom:var(--sp-2)">
+            <label class="label" style="font-size:11px">Narx ($) *</label>
+            <input type="number" name="basic_price" class="input" style="padding:var(--sp-2) var(--sp-3);font-size:var(--fs-sm)" placeholder="50" min="1"
+                   value="{% if packages and packages.basic %}{{ packages.basic.price }}{% endif %}">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2);margin-bottom:var(--sp-2)">
+            <div>
+              <label class="label" style="font-size:11px">Kun</label>
+              <input type="number" name="basic_days" class="input" style="padding:var(--sp-2) var(--sp-3);font-size:var(--fs-sm)" placeholder="7" min="1"
+                     value="{% if packages and packages.basic %}{{ packages.basic.delivery_days }}{% else %}7{% endif %}">
+            </div>
+            <div>
+              <label class="label" style="font-size:11px">Tuzatish (0=∞)</label>
+              <input type="number" name="basic_revisions" class="input" style="padding:var(--sp-2) var(--sp-3);font-size:var(--fs-sm)" placeholder="1" min="0"
+                     value="{% if packages and packages.basic %}{{ packages.basic.revisions }}{% else %}1{% endif %}">
+            </div>
+          </div>
+          <div>
+            <label class="label" style="font-size:11px">Qisqa tavsif</label>
+            <textarea name="basic_desc" class="input" rows="2" style="padding:var(--sp-2) var(--sp-3);font-size:var(--fs-sm);resize:none" placeholder="Bu paketda nimalar kiradi...">{% if packages and packages.basic %}{{ packages.basic.description }}{% endif %}</textarea>
+          </div>
+        </div>
+
+        <!-- Standard -->
+        <div style="border:1px solid var(--border);border-radius:var(--r-xl);padding:var(--sp-4);background:rgba(91,91,214,.1)">
+          <div style="font-size:24px;margin-bottom:var(--sp-2)">🥈</div>
+          <div style="font-weight:700;margin-bottom:var(--sp-3)">Standard paketi</div>
+          <div style="margin-bottom:var(--sp-2)">
+            <label class="label" style="font-size:11px">Paket nomi</label>
+            <input type="text" name="standard_title" class="input" style="padding:var(--sp-2) var(--sp-3);font-size:var(--fs-sm)" placeholder="Standard"
+                   value="{% if packages and packages.standard %}{{ packages.standard.title }}{% endif %}">
+          </div>
+          <div style="margin-bottom:var(--sp-2)">
+            <label class="label" style="font-size:11px">Narx ($) *</label>
+            <input type="number" name="standard_price" class="input" style="padding:var(--sp-2) var(--sp-3);font-size:var(--fs-sm)" placeholder="150" min="1"
+                   value="{% if packages and packages.standard %}{{ packages.standard.price }}{% endif %}">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2);margin-bottom:var(--sp-2)">
+            <div>
+              <label class="label" style="font-size:11px">Kun</label>
+              <input type="number" name="standard_days" class="input" style="padding:var(--sp-2) var(--sp-3);font-size:var(--fs-sm)" placeholder="14" min="1"
+                     value="{% if packages and packages.standard %}{{ packages.standard.delivery_days }}{% else %}14{% endif %}">
+            </div>
+            <div>
+              <label class="label" style="font-size:11px">Tuzatish (0=∞)</label>
+              <input type="number" name="standard_revisions" class="input" style="padding:var(--sp-2) var(--sp-3);font-size:var(--fs-sm)" placeholder="3" min="0"
+                     value="{% if packages and packages.standard %}{{ packages.standard.revisions }}{% else %}3{% endif %}">
+            </div>
+          </div>
+          <div>
+            <label class="label" style="font-size:11px">Qisqa tavsif</label>
+            <textarea name="standard_desc" class="input" rows="2" style="padding:var(--sp-2) var(--sp-3);font-size:var(--fs-sm);resize:none" placeholder="Bu paketda nimalar kiradi...">{% if packages and packages.standard %}{{ packages.standard.description }}{% endif %}</textarea>
+          </div>
+        </div>
+
+        <!-- Premium -->
+        <div style="border:1px solid var(--border);border-radius:var(--r-xl);padding:var(--sp-4);background:rgba(245,158,11,.1)">
+          <div style="font-size:24px;margin-bottom:var(--sp-2)">🥇</div>
+          <div style="font-weight:700;margin-bottom:var(--sp-3)">Premium paketi</div>
+          <div style="margin-bottom:var(--sp-2)">
+            <label class="label" style="font-size:11px">Paket nomi</label>
+            <input type="text" name="premium_title" class="input" style="padding:var(--sp-2) var(--sp-3);font-size:var(--fs-sm)" placeholder="Premium"
+                   value="{% if packages and packages.premium %}{{ packages.premium.title }}{% endif %}">
+          </div>
+          <div style="margin-bottom:var(--sp-2)">
+            <label class="label" style="font-size:11px">Narx ($) *</label>
+            <input type="number" name="premium_price" class="input" style="padding:var(--sp-2) var(--sp-3);font-size:var(--fs-sm)" placeholder="350" min="1"
+                   value="{% if packages and packages.premium %}{{ packages.premium.price }}{% endif %}">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2);margin-bottom:var(--sp-2)">
+            <div>
+              <label class="label" style="font-size:11px">Kun</label>
+              <input type="number" name="premium_days" class="input" style="padding:var(--sp-2) var(--sp-3);font-size:var(--fs-sm)" placeholder="21" min="1"
+                     value="{% if packages and packages.premium %}{{ packages.premium.delivery_days }}{% else %}21{% endif %}">
+            </div>
+            <div>
+              <label class="label" style="font-size:11px">Tuzatish (0=∞)</label>
+              <input type="number" name="premium_revisions" class="input" style="padding:var(--sp-2) var(--sp-3);font-size:var(--fs-sm)" placeholder="0" min="0"
+                     value="{% if packages and packages.premium %}{{ packages.premium.revisions }}{% else %}0{% endif %}">
+            </div>
+          </div>
+          <div>
+            <label class="label" style="font-size:11px">Qisqa tavsif</label>
+            <textarea name="premium_desc" class="input" rows="2" style="padding:var(--sp-2) var(--sp-3);font-size:var(--fs-sm);resize:none" placeholder="Bu paketda nimalar kiradi...">{% if packages and packages.premium %}{{ packages.premium.description }}{% endif %}</textarea>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div style="display:flex;gap:var(--sp-4)">
+      <a href="{% url 'freelancer_services' %}" class="btn btn-ghost" style="flex:1;text-align:center">Bekor qilish</a>
+      <button type="submit" class="btn btn-primary" style="flex:2;padding:var(--sp-4);font-size:var(--fs-base)">
+        {% if service %}✅ Saqlash{% else %}🚀 Xizmat yaratish{% endif %}
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

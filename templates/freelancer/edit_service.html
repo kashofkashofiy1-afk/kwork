@@ -1,0 +1,107 @@
+{% extends 'freelancer/base.html' %}
+{% load static %}
+{% block title %}Xizmat tahrirlash{% endblock %}
+{% block page_title %}Xizmat tahrirlash{% endblock %}
+
+{% block content %}
+<div style="max-width:780px;margin:0 auto">
+  <form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-2xl);padding:var(--sp-7);margin-bottom:var(--sp-5)">
+      <h2 style="font-size:var(--fs-xl);font-weight:700;margin-bottom:var(--sp-6)">📝 Asosiy ma'lumotlar</h2>
+      <div style="margin-bottom:var(--sp-4)">
+        <label class="label">Sarlavha</label>
+        <input type="text" name="title" class="input" value="{{ svc.title }}" required>
+      </div>
+      <div style="margin-bottom:var(--sp-4)">
+        <label class="label">Kategoriya</label>
+        <select name="category" class="input">
+          <option value="">—</option>
+          {% for cat in categories %}
+          <option value="{{ cat.id }}" {% if svc.category_id == cat.id %}selected{% endif %}>{{ cat.icon }} {{ cat.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div style="margin-bottom:var(--sp-4)">
+        <label class="label">Tavsif</label>
+        <textarea name="description" class="input" rows="7" style="resize:vertical" required>{{ svc.description }}</textarea>
+      </div>
+      <div style="margin-bottom:var(--sp-4)">
+        <label class="label">Teglar</label>
+        <input type="text" name="tags" class="input" value="{{ svc.tags }}">
+      </div>
+      <div style="margin-bottom:var(--sp-4)">
+        <label class="label">Cover rasm (yangilash uchun)</label>
+        {% if svc.cover_image %}
+        <div style="margin-bottom:var(--sp-2);border-radius:var(--r-lg);overflow:hidden;height:80px;width:140px">
+          <img src="{{ svc.cover_image.url }}" style="width:100%;height:100%;object-fit:cover">
+        </div>
+        {% endif %}
+        <input type="file" name="cover_image" class="input" accept="image/*">
+      </div>
+      <div style="display:flex;align-items:center;gap:var(--sp-3)">
+        <input type="checkbox" name="is_active" id="is_active" {% if svc.is_active %}checked{% endif %} style="width:16px;height:16px;accent-color:var(--brand-primary)">
+        <label for="is_active" style="font-size:var(--fs-sm)">Faol (ommaga ko'rinadigan)</label>
+      </div>
+    </div>
+
+    <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-2xl);padding:var(--sp-7);margin-bottom:var(--sp-5)">
+      <h2 style="font-size:var(--fs-xl);font-weight:700;margin-bottom:var(--sp-6)">💰 Paketlar</h2>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-4)">
+
+        <!-- Basic -->
+        <div style="background:rgba(156,163,175,.08);border:1px solid var(--border);border-radius:var(--r-xl);padding:var(--sp-4)">
+          <div style="font-size:22px;margin-bottom:var(--sp-2)">🥉</div>
+          <div style="font-weight:700;margin-bottom:var(--sp-3)">Basic</div>
+          <div style="display:flex;flex-direction:column;gap:var(--sp-2)">
+            <input type="text" name="basic_title" class="input" value="{{ packages.basic.title|default:'Basic' }}" placeholder="Sarlavha" style="font-size:var(--fs-sm)">
+            <input type="number" name="basic_price" class="input" value="{{ packages.basic.price|default:'' }}" placeholder="Narx ($)" min="1" style="font-size:var(--fs-sm)">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2)">
+              <input type="number" name="basic_days" class="input" value="{{ packages.basic.delivery_days|default:7 }}" placeholder="Kun" min="1" style="font-size:var(--fs-sm)">
+              <input type="number" name="basic_revisions" class="input" value="{{ packages.basic.revisions|default:1 }}" placeholder="Tuzatish" min="0" style="font-size:var(--fs-sm)">
+            </div>
+            <textarea name="basic_desc" class="input" rows="2" style="font-size:var(--fs-sm);resize:none" placeholder="Tavsif...">{{ packages.basic.description|default:'' }}</textarea>
+          </div>
+        </div>
+
+        <!-- Standard -->
+        <div style="background:rgba(59,130,246,.06);border:1px solid var(--border);border-radius:var(--r-xl);padding:var(--sp-4)">
+          <div style="font-size:22px;margin-bottom:var(--sp-2)">🥈</div>
+          <div style="font-weight:700;margin-bottom:var(--sp-3)">Standard</div>
+          <div style="display:flex;flex-direction:column;gap:var(--sp-2)">
+            <input type="text" name="standard_title" class="input" value="{{ packages.standard.title|default:'Standard' }}" placeholder="Sarlavha" style="font-size:var(--fs-sm)">
+            <input type="number" name="standard_price" class="input" value="{{ packages.standard.price|default:'' }}" placeholder="Narx ($)" min="1" style="font-size:var(--fs-sm)">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2)">
+              <input type="number" name="standard_days" class="input" value="{{ packages.standard.delivery_days|default:7 }}" placeholder="Kun" min="1" style="font-size:var(--fs-sm)">
+              <input type="number" name="standard_revisions" class="input" value="{{ packages.standard.revisions|default:3 }}" placeholder="Tuzatish" min="0" style="font-size:var(--fs-sm)">
+            </div>
+            <textarea name="standard_desc" class="input" rows="2" style="font-size:var(--fs-sm);resize:none" placeholder="Tavsif...">{{ packages.standard.description|default:'' }}</textarea>
+          </div>
+        </div>
+
+        <!-- Premium -->
+        <div style="background:rgba(234,179,8,.06);border:1px solid var(--border);border-radius:var(--r-xl);padding:var(--sp-4)">
+          <div style="font-size:22px;margin-bottom:var(--sp-2)">🥇</div>
+          <div style="font-weight:700;margin-bottom:var(--sp-3)">Premium</div>
+          <div style="display:flex;flex-direction:column;gap:var(--sp-2)">
+            <input type="text" name="premium_title" class="input" value="{{ packages.premium.title|default:'Premium' }}" placeholder="Sarlavha" style="font-size:var(--fs-sm)">
+            <input type="number" name="premium_price" class="input" value="{{ packages.premium.price|default:'' }}" placeholder="Narx ($)" min="1" style="font-size:var(--fs-sm)">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2)">
+              <input type="number" name="premium_days" class="input" value="{{ packages.premium.delivery_days|default:14 }}" placeholder="Kun" min="1" style="font-size:var(--fs-sm)">
+              <input type="number" name="premium_revisions" class="input" value="{{ packages.premium.revisions|default:0 }}" placeholder="Tuzatish (0=∞)" min="0" style="font-size:var(--fs-sm)">
+            </div>
+            <textarea name="premium_desc" class="input" rows="2" style="font-size:var(--fs-sm);resize:none" placeholder="Tavsif...">{{ packages.premium.description|default:'' }}</textarea>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div style="display:flex;gap:var(--sp-4)">
+      <a href="{% url 'freelancer_services' %}" class="btn btn-ghost" style="flex:1;text-align:center">Bekor qilish</a>
+      <button type="submit" class="btn btn-primary" style="flex:3;padding:var(--sp-4)">💾 Saqlash</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

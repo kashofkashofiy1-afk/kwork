@@ -1,0 +1,171 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+
+{% block title %}Foydalanuvchilar{% endblock %}
+{% block page_title %}Foydalanuvchilar boshqaruvi{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{% url 'register' %}" class="btn btn-primary btn-sm">+ Yangi foydalanuvchi</a>
+{% endblock %}
+
+{% block content %}
+
+<!-- Filter Bar -->
+<div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-xl);padding:var(--sp-4) var(--sp-5);margin-bottom:var(--sp-6);display:flex;align-items:center;gap:var(--sp-4);flex-wrap:wrap">
+  <form method="GET" style="display:flex;align-items:center;gap:var(--sp-4);flex-wrap:wrap;flex:1">
+    <div style="position:relative;flex:1;min-width:200px">
+      <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text-muted)">🔍</span>
+      <input type="text" name="q" value="{{ query }}" class="input" placeholder="Username, email, ism…"
+             style="padding-left:40px">
+    </div>
+    <select name="role" class="input" style="width:auto">
+      <option value="">Barcha rollar</option>
+      <option value="admin"      {% if role_filter == 'admin' %}selected{% endif %}>⚙️ Admin</option>
+      <option value="freelancer" {% if role_filter == 'freelancer' %}selected{% endif %}>💼 Freelancer</option>
+      <option value="client"     {% if role_filter == 'client' %}selected{% endif %}>👤 Client</option>
+    </select>
+    <select name="status" class="input" style="width:auto">
+      <option value="">Barcha holat</option>
+      <option value="active"   {% if status == 'active' %}selected{% endif %}>✅ Faol</option>
+      <option value="inactive" {% if status == 'inactive' %}selected{% endif %}>🚫 Bloklangan</option>
+    </select>
+    <button type="submit" class="btn btn-primary btn-sm">Qidirish</button>
+    {% if query or role_filter or status %}
+    <a href="{% url 'admin_users' %}" class="btn btn-ghost btn-sm">✕ Tozalash</a>
+    {% endif %}
+  </form>
+</div>
+
+<!-- Role count chips -->
+<div style="display:flex;gap:var(--sp-3);margin-bottom:var(--sp-5)">
+  <a href="{% url 'admin_users' %}" class="chip {% if not role_filter %}active{% endif %}">Hammasi ({{ counts.all }})</a>
+  <a href="{% url 'admin_users' %}?role=freelancer" class="chip {% if role_filter == 'freelancer' %}active{% endif %}">💼 Freelancer ({{ counts.freelancer }})</a>
+  <a href="{% url 'admin_users' %}?role=client" class="chip {% if role_filter == 'client' %}active{% endif %}">👤 Client ({{ counts.client }})</a>
+  <a href="{% url 'admin_users' %}?role=admin" class="chip {% if role_filter == 'admin' %}active{% endif %}">⚙️ Admin ({{ counts.admin }})</a>
+</div>
+
+<!-- Table -->
+<div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-2xl);overflow:hidden">
+  <div style="overflow-x:auto">
+    <table style="width:100%;border-collapse:collapse">
+      <thead>
+        <tr style="background:var(--neutral-50)">
+          <th style="padding:var(--sp-4) var(--sp-5);text-align:left;font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em">Foydalanuvchi</th>
+          <th style="padding:var(--sp-4) var(--sp-5);text-align:left;font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase">Rol</th>
+          <th style="padding:var(--sp-4) var(--sp-5);text-align:center;font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase">XP / Daraja</th>
+          <th style="padding:var(--sp-4) var(--sp-5);text-align:right;font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase">Hamyon</th>
+          <th style="padding:var(--sp-4) var(--sp-5);text-align:center;font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase">Holat</th>
+          <th style="padding:var(--sp-4) var(--sp-5);text-align:center;font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase">Amallar</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr style="border-top:1px solid var(--border)" class="animate-on-scroll">
+          <td style="padding:var(--sp-4) var(--sp-5)">
+            <div style="display:flex;align-items:center;gap:var(--sp-3)">
+              {% if u.profile and u.profile.avatar %}
+                <img src="{{ u.profile.avatar.url }}" class="avatar avatar-sm" style="object-fit:cover">
+              {% else %}
+                <div class="avatar avatar-sm" style="font-size:12px">
+                  {% if u.profile %}{{ u.profile.get_initials }}{% else %}?{% endif %}
+                </div>
+              {% endif %}
+              <div>
+                <div style="font-weight:600;font-size:var(--fs-sm)">
+                  {{ u.get_full_name|default:u.username }}
+                  {% if u.profile and u.profile.is_verified %}
+                  <span style="color:var(--brand-primary);font-size:12px">✓</span>
+                  {% endif %}
+                </div>
+                <div style="font-size:11px;color:var(--text-muted)">@{{ u.username }} · {{ u.email }}</div>
+              </div>
+            </div>
+          </td>
+          <td style="padding:var(--sp-4) var(--sp-5)">
+            {% if u.profile %}
+            <span style="font-size:11px;padding:3px 10px;border-radius:20px;font-weight:600;
+              {% if u.profile.role == 'admin' %}background:rgba(249,115,22,.12);color:#ea580c;
+              {% elif u.profile.role == 'freelancer' %}background:rgba(91,91,214,.12);color:var(--brand-primary);
+              {% else %}background:rgba(34,197,94,.12);color:#16a34a;{% endif %}">
+              {% if u.profile.role == 'admin' %}⚙️{% elif u.profile.role == 'freelancer' %}💼{% else %}👤{% endif %}
+              {{ u.profile.role }}
+            </span>
+            {% if u.profile.badge %}
+            <div style="font-size:10px;color:var(--text-muted);margin-top:3px">🏆 {{ u.profile.badge_label }}</div>
+            {% endif %}
+            {% endif %}
+          </td>
+          <td style="padding:var(--sp-4) var(--sp-5);text-align:center">
+            {% if u.profile %}
+            <div style="font-weight:700;font-size:var(--fs-sm)">{{ u.profile.xp_points }} XP</div>
+            <div style="font-size:11px;color:var(--text-muted)">Daraja {{ u.profile.level }}</div>
+            {% endif %}
+          </td>
+          <td style="padding:var(--sp-4) var(--sp-5);text-align:right">
+            {% if u.profile %}
+            <div style="font-weight:700;font-size:var(--fs-sm)">${{ u.profile.wallet_balance|floatformat:2 }}</div>
+            {% endif %}
+          </td>
+          <td style="padding:var(--sp-4) var(--sp-5);text-align:center">
+            {% if u.is_active %}
+            <span style="font-size:11px;padding:3px 10px;border-radius:20px;background:rgba(34,197,94,.1);color:#22c55e">✅ Faol</span>
+            {% else %}
+            <span style="font-size:11px;padding:3px 10px;border-radius:20px;background:rgba(239,68,68,.1);color:#ef4444">🚫 Bloklangan</span>
+            {% endif %}
+          </td>
+          <td style="padding:var(--sp-4) var(--sp-5);text-align:center">
+            <div style="display:flex;align-items:center;justify-content:center;gap:var(--sp-2)">
+              <!-- Toggle active -->
+              <form method="POST" style="display:inline">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="toggle_active">
+                <input type="hidden" name="user_id" value="{{ u.id }}">
+                <button type="submit" class="btn btn-ghost btn-sm" title="{% if u.is_active %}Bloklash{% else %}Faollashtirish{% endif %}"
+                        style="padding:4px 10px;font-size:11px">
+                  {% if u.is_active %}🚫{% else %}✅{% endif %}
+                </button>
+              </form>
+              <!-- Change role -->
+              <form method="POST" style="display:inline">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="change_role">
+                <input type="hidden" name="user_id" value="{{ u.id }}">
+                <select name="new_role" onchange="this.form.submit()" class="input" style="padding:4px 8px;font-size:11px;height:auto">
+                  <option value="">Rol</option>
+                  <option value="client">Client</option>
+                  <option value="freelancer">Freelancer</option>
+                  <option value="admin">Admin</option>
+                </select>
+              </form>
+              <!-- Verify -->
+              {% if u.profile and not u.profile.is_verified %}
+              <form method="POST" style="display:inline">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="verify">
+                <input type="hidden" name="user_id" value="{{ u.id }}">
+                <button type="submit" class="btn btn-ghost btn-sm" style="padding:4px 10px;font-size:11px" title="Tasdiqlash">✓ Tasdiqlash</button>
+              </form>
+              {% endif %}
+              <!-- Delete -->
+              {% if u != request.user %}
+              <form method="POST" style="display:inline" onsubmit="return confirm('{{ u.username }} o\'chirilsinmi?')">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="delete">
+                <input type="hidden" name="user_id" value="{{ u.id }}">
+                <button type="submit" class="btn btn-sm" style="padding:4px 10px;font-size:11px;background:rgba(239,68,68,.1);color:#ef4444;border-color:rgba(239,68,68,.3)">🗑️</button>
+              </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" style="text-align:center;padding:var(--sp-12);color:var(--text-muted)">Foydalanuvchi topilmadi</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div style="padding:var(--sp-4) var(--sp-5);border-top:1px solid var(--border);font-size:var(--fs-xs);color:var(--text-muted)">
+    Jami: {{ users|length }} ta foydalanuvchi
+  </div>
+</div>
+{% endblock %}

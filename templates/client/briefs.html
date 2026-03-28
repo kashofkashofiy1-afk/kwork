@@ -1,0 +1,63 @@
+{% extends 'client/base.html' %}
+{% block title %}Loyihalarim{% endblock %}
+{% block page_title %}Mening loyihalarim{% endblock %}
+{% block topbar_actions %}
+  <a href="{% url 'create_brief' %}" class="btn btn-primary btn-sm">+ Yangi loyiha</a>
+{% endblock %}
+
+{% block content %}
+{% if briefs %}
+<div style="display:flex;flex-direction:column;gap:var(--sp-4)">
+  {% for brief in briefs %}
+  <div class="animate-on-scroll" style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-2xl);padding:var(--sp-6)">
+    <div style="display:flex;align-items:start;justify-content:space-between;gap:var(--sp-4)">
+      <div style="flex:1">
+        <div style="display:flex;align-items:center;gap:var(--sp-3);margin-bottom:var(--sp-2)">
+          <h3 style="font-size:var(--fs-lg);font-weight:700">{{ brief.title }}</h3>
+          <span style="font-size:11px;padding:3px 10px;border-radius:20px;font-weight:600;
+            {% if brief.status == 'open' %}background:rgba(34,197,94,.12);color:#22c55e;
+            {% elif brief.status == 'in_progress' %}background:rgba(59,130,246,.12);color:#3b82f6;
+            {% else %}background:rgba(156,163,175,.12);color:var(--text-muted);{% endif %}">
+            {{ brief.get_status_display }}
+          </span>
+        </div>
+        <p style="color:var(--text-secondary);font-size:var(--fs-sm);line-height:1.6;margin-bottom:var(--sp-3)">{{ brief.description|truncatechars:200 }}</p>
+        <div style="display:flex;gap:var(--sp-5);font-size:var(--fs-xs);color:var(--text-muted)">
+          {% if brief.category %}<span>{{ brief.category.icon }} {{ brief.category.name }}</span>{% endif %}
+          {% if brief.budget_min or brief.budget_max %}
+          <span>💰 {% if brief.budget_min %}${{ brief.budget_min }}{% endif %}{% if brief.budget_max %} — ${{ brief.budget_max }}{% endif %}</span>
+          {% endif %}
+          {% if brief.deadline %}<span>📅 {{ brief.deadline|date:"d.m.Y" }}</span>{% endif %}
+          <span>👁 {{ brief.views_count }} ko'rish</span>
+          <span>📅 {{ brief.created_at|date:"d.m.Y" }}</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:var(--sp-2);flex-shrink:0">
+        {% if brief.status == 'open' %}
+        <form method="POST">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="close">
+          <input type="hidden" name="brief_id" value="{{ brief.id }}">
+          <button type="submit" class="btn btn-ghost btn-sm">Yopish</button>
+        </form>
+        {% endif %}
+        <form method="POST" onsubmit="return confirm('O\'chirilsinmi?')">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="delete">
+          <input type="hidden" name="brief_id" value="{{ brief.id }}">
+          <button type="submit" class="btn btn-sm" style="background:rgba(239,68,68,.1);color:#ef4444;border-color:rgba(239,68,68,.3)">🗑️</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div style="text-align:center;padding:var(--sp-20);background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-2xl)">
+  <div style="font-size:64px;margin-bottom:var(--sp-4)">📋</div>
+  <h2 style="font-size:var(--fs-2xl);font-weight:700;margin-bottom:var(--sp-3)">Hali loyiha yo'q</h2>
+  <p style="color:var(--text-muted);margin-bottom:var(--sp-6)">Loyiha e'lon qiling va freelancerlar murojaat qilsin!</p>
+  <a href="{% url 'create_brief' %}" class="btn btn-primary">📋 Loyiha e'lon qilish</a>
+</div>
+{% endif %}
+{% endblock %}

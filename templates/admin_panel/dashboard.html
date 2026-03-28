@@ -1,0 +1,259 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard{% endblock %}
+{% block page_title %}Admin Dashboard{% endblock %}
+
+{% block topbar_actions %}
+  <span style="font-size:var(--fs-xs);color:var(--text-muted)">Oxirgi yangilanish: hozir</span>
+  <button class="btn btn-ghost btn-sm" onclick="location.reload()">🔄 Yangilash</button>
+{% endblock %}
+
+{% block content %}
+
+<!-- BIG STATS ROW -->
+<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:var(--sp-4);margin-bottom:var(--sp-8)" class="stagger">
+
+  <div class="stat-card">
+    <div class="stat-icon blue">👥</div>
+    <div class="stat-value" data-counter="{{ stats.total_users }}">{{ stats.total_users }}</div>
+    <div class="stat-label">Jami foydalanuvchilar</div>
+    <div class="stat-change up">↑ {{ stats.new_users_today }} bugun</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon green">💰</div>
+    <div class="stat-value">${{ stats.total_revenue|floatformat:0 }}</div>
+    <div class="stat-label">Jami daromad</div>
+    <div class="stat-change up">+${{ stats.month_revenue|floatformat:0 }} bu oy</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon purple">🛍️</div>
+    <div class="stat-value" data-counter="{{ stats.total_services }}">{{ stats.total_services }}</div>
+    <div class="stat-label">Jami xizmatlar</div>
+    <div class="stat-change">{{ stats.active_services }} faol</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon orange">📦</div>
+    <div class="stat-value" data-counter="{{ stats.total_orders }}">{{ stats.total_orders }}</div>
+    <div class="stat-label">Jami buyurtmalar</div>
+    <div class="stat-change up">{{ stats.completed_orders }} tugallangan</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon red">⚡</div>
+    <div class="stat-value" data-counter="{{ stats.pending_orders }}">{{ stats.pending_orders }}</div>
+    <div class="stat-label">Kutayotgan</div>
+    <div class="stat-change {% if stats.disputed_orders %}down{% endif %}">
+      {% if stats.disputed_orders %}⚠️ {{ stats.disputed_orders }} nizoli{% else %}Hammasi yaxshi ✓{% endif %}
+    </div>
+  </div>
+
+</div>
+
+<!-- ROLE STATS -->
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-4);margin-bottom:var(--sp-8)">
+  <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-xl);padding:var(--sp-5);display:flex;align-items:center;gap:var(--sp-4)">
+    <div style="width:48px;height:48px;border-radius:var(--r-xl);background:rgba(91,91,214,.15);display:flex;align-items:center;justify-content:center;font-size:24px">👑</div>
+    <div>
+      <div style="font-size:var(--fs-2xl);font-weight:800">{{ stats.total_freelancers }}</div>
+      <div style="font-size:var(--fs-sm);color:var(--text-secondary)">Freelancerlar</div>
+    </div>
+  </div>
+  <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-xl);padding:var(--sp-5);display:flex;align-items:center;gap:var(--sp-4)">
+    <div style="width:48px;height:48px;border-radius:var(--r-xl);background:rgba(34,197,94,.15);display:flex;align-items:center;justify-content:center;font-size:24px">👤</div>
+    <div>
+      <div style="font-size:var(--fs-2xl);font-weight:800">{{ stats.total_clients }}</div>
+      <div style="font-size:var(--fs-sm);color:var(--text-secondary)">Clientlar</div>
+    </div>
+  </div>
+  <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-xl);padding:var(--sp-5);display:flex;align-items:center;gap:var(--sp-4)">
+    <div style="width:48px;height:48px;border-radius:var(--r-xl);background:rgba(249,115,22,.15);display:flex;align-items:center;justify-content:center;font-size:24px">📋</div>
+    <div>
+      <div style="font-size:var(--fs-2xl);font-weight:800">{{ stats.open_briefs }}</div>
+      <div style="font-size:var(--fs-sm);color:var(--text-secondary)">Ochiq loyihalar</div>
+    </div>
+  </div>
+</div>
+
+<!-- CHARTS + TOP FREELANCERS -->
+<div style="display:grid;grid-template-columns:2fr 1fr;gap:var(--sp-6);margin-bottom:var(--sp-8)">
+
+  <!-- Orders Chart -->
+  <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-2xl);padding:var(--sp-6)">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--sp-5)">
+      <div>
+        <div style="font-size:var(--fs-lg);font-weight:700">Buyurtmalar statistikasi</div>
+        <div style="font-size:var(--fs-sm);color:var(--text-secondary)">So'nggi 7 kun</div>
+      </div>
+    </div>
+    <canvas id="ordersChart" height="100"></canvas>
+  </div>
+
+  <!-- Top Freelancers -->
+  <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-2xl);padding:var(--sp-6)">
+    <div style="font-size:var(--fs-lg);font-weight:700;margin-bottom:var(--sp-5)">Top Freelancerlar</div>
+    {% for fp in top_freelancers %}
+    <div style="display:flex;align-items:center;gap:var(--sp-3);margin-bottom:var(--sp-4)">
+      <div style="font-weight:700;color:var(--text-muted);font-size:var(--fs-sm);min-width:18px">{{ forloop.counter }}.</div>
+      <div class="avatar avatar-sm" style="font-size:12px">{{ fp.get_initials }}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:var(--fs-sm);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+          {{ fp.user.get_full_name|default:fp.user.username }}
+        </div>
+        <div style="font-size:11px;color:var(--text-muted)">${{ fp.total_earnings|floatformat:0 }}</div>
+      </div>
+      {% if fp.badge %}
+      <span style="font-size:10px;padding:2px 7px;border-radius:20px;background:rgba(91,91,214,.12);color:var(--brand-primary)">{{ fp.badge_label }}</span>
+      {% endif %}
+    </div>
+    {% empty %}
+    <p style="color:var(--text-muted);font-size:var(--fs-sm)">Hali ma'lumot yo'q</p>
+    {% endfor %}
+  </div>
+
+</div>
+
+<!-- TABLES: Recent Orders + Recent Users -->
+<div style="display:grid;grid-template-columns:3fr 2fr;gap:var(--sp-6)">
+
+  <!-- Recent Orders -->
+  <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-2xl);overflow:hidden">
+    <div style="padding:var(--sp-5) var(--sp-6);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+      <div style="font-size:var(--fs-lg);font-weight:700">So'nggi buyurtmalar</div>
+      <a href="{% url 'admin_orders' %}" class="btn btn-ghost btn-sm">Barchasini ko'rish →</a>
+    </div>
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse">
+        <thead>
+          <tr style="background:var(--neutral-50)">
+            <th style="padding:var(--sp-3) var(--sp-4);text-align:left;font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em">#</th>
+            <th style="padding:var(--sp-3) var(--sp-4);text-align:left;font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase">Xizmat</th>
+            <th style="padding:var(--sp-3) var(--sp-4);text-align:left;font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase">Client</th>
+            <th style="padding:var(--sp-3) var(--sp-4);text-align:right;font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase">Summa</th>
+            <th style="padding:var(--sp-3) var(--sp-4);text-align:center;font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase">Holat</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for order in recent_orders %}
+          <tr style="border-top:1px solid var(--border)" class="animate-on-scroll">
+            <td style="padding:var(--sp-3) var(--sp-4);font-size:var(--fs-sm);color:var(--text-muted)">{{ order.order_number }}</td>
+            <td style="padding:var(--sp-3) var(--sp-4)">
+              <div style="font-size:var(--fs-sm);font-weight:600;max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ order.service.title }}</div>
+            </td>
+            <td style="padding:var(--sp-3) var(--sp-4)">
+              <div style="display:flex;align-items:center;gap:var(--sp-2)">
+                <div class="avatar" style="width:28px;height:28px;font-size:10px">
+                  {% if order.client.profile %}{{ order.client.profile.get_initials }}{% else %}?{% endif %}
+                </div>
+                <span style="font-size:var(--fs-sm)">{{ order.client.get_full_name|default:order.client.username }}</span>
+              </div>
+            </td>
+            <td style="padding:var(--sp-3) var(--sp-4);text-align:right;font-size:var(--fs-sm);font-weight:700">${{ order.amount }}</td>
+            <td style="padding:var(--sp-3) var(--sp-4);text-align:center">
+              <span class="badge badge-{{ order.status_color }}">{{ order.get_status_display }}</span>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" style="text-align:center;padding:var(--sp-8);color:var(--text-muted)">Hali buyurtma yo'q</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Recent Users -->
+  <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-2xl);overflow:hidden">
+    <div style="padding:var(--sp-5) var(--sp-6);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+      <div style="font-size:var(--fs-lg);font-weight:700">Yangi foydalanuvchilar</div>
+      <a href="{% url 'admin_users' %}" class="btn btn-ghost btn-sm">Barchasini →</a>
+    </div>
+    <div style="padding:var(--sp-2)">
+      {% for u in recent_users %}
+      <div style="display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-3) var(--sp-4);border-radius:var(--r-lg)" class="animate-on-scroll">
+        <div class="avatar avatar-sm" style="font-size:12px">
+          {% if u.profile %}{{ u.profile.get_initials }}{% else %}?{% endif %}
+        </div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:var(--fs-sm);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+            {{ u.get_full_name|default:u.username }}
+          </div>
+          <div style="font-size:11px;color:var(--text-muted)">
+            {% if u.profile %}{{ u.profile.get_role_display|default:u.profile.role }}{% endif %}
+          </div>
+        </div>
+        {% if u.profile %}
+        <span style="font-size:10px;padding:2px 7px;border-radius:20px;
+          {% if u.profile.role == 'freelancer' %}background:rgba(91,91,214,.1);color:var(--brand-primary);
+          {% elif u.profile.role == 'client' %}background:rgba(34,197,94,.1);color:#16a34a;
+          {% else %}background:rgba(249,115,22,.1);color:#ea580c;{% endif %}">
+          {{ u.profile.role }}
+        </span>
+        {% endif %}
+      </div>
+      {% empty %}
+      <p style="text-align:center;color:var(--text-muted);padding:var(--sp-6);font-size:var(--fs-sm)">Hali foydalanuvchi yo'q</p>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Orders + Revenue Chart
+const ctx = document.getElementById('ordersChart');
+if (ctx) {
+  new Chart(ctx, {
+    data: {
+      labels: {{ chart_labels|safe }},
+      datasets: [
+        {
+          type: 'bar',
+          label: 'Buyurtmalar',
+          data: {{ chart_orders|safe }},
+          backgroundColor: 'rgba(91,91,214,0.3)',
+          borderColor: 'rgba(91,91,214,0.8)',
+          borderWidth: 1,
+          borderRadius: 6,
+          yAxisID: 'y',
+        },
+        {
+          type: 'line',
+          label: 'Daromad ($)',
+          data: {{ chart_revenue|safe }},
+          borderColor: '#22c55e',
+          backgroundColor: 'rgba(34,197,94,0.08)',
+          borderWidth: 2,
+          tension: 0.4,
+          fill: true,
+          pointRadius: 4,
+          pointBackgroundColor: '#22c55e',
+          yAxisID: 'y1',
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { labels: { color: '#a0a0c0', font: { size: 12 } } } },
+      scales: {
+        x: { ticks: { color: '#606080' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+        y: {
+          type: 'linear', position: 'left',
+          ticks: { color: '#606080' }, grid: { color: 'rgba(255,255,255,0.05)' }
+        },
+        y1: {
+          type: 'linear', position: 'right',
+          ticks: { color: '#22c55e', callback: v => '$' + v },
+          grid: { drawOnChartArea: false }
+        }
+      }
+    }
+  });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends 'client/base.html' %}
+{% block title %}Loyiha e'lon{% endblock %}
+{% block page_title %}Yangi loyiha e'lon qilish{% endblock %}
+
+{% block content %}
+<div style="max-width:680px;margin:0 auto">
+  <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-2xl);padding:var(--sp-8)">
+
+    <div style="background:rgba(91,91,214,.06);border:1px solid rgba(91,91,214,.2);border-radius:var(--r-xl);padding:var(--sp-4);margin-bottom:var(--sp-7)">
+      <div style="font-size:var(--fs-sm);font-weight:600;color:var(--brand-primary);margin-bottom:var(--sp-1)">📋 Loyiha e'lon nima?</div>
+      <div style="font-size:var(--fs-sm);color:var(--text-secondary)">Siz loyiha e'lon qilasiz, freelancerlar ko'rib murojaat qiladi. Keyin siz eng mos mutaxassisni tanlab, to'g'ridan-to'g'ri ish boshlaysiz.</div>
+    </div>
+
+    <form method="POST">
+      {% csrf_token %}
+
+      <div style="margin-bottom:var(--sp-5)">
+        <label class="label">Loyiha sarlavhasi *</label>
+        <input type="text" name="title" class="input" placeholder="Masalan: Kompaniyam uchun korporativ veb-sayt kerak" required value="{{ request.POST.title|default:'' }}">
+      </div>
+
+      <div style="margin-bottom:var(--sp-5)">
+        <label class="label">Batafsil tavsif *</label>
+        <textarea name="description" class="input" rows="6" placeholder="Loyiha haqida batafsil yozing: nima kerak, qanday natija kutilmoqda, texnik talablar..." required style="resize:vertical">{{ request.POST.description|default:'' }}</textarea>
+      </div>
+
+      <div style="margin-bottom:var(--sp-5)">
+        <label class="label">Kategoriya</label>
+        <select name="category" class="input">
+          <option value="">Kategoriya tanlang (ixtiyoriy)</option>
+          {% for cat in categories %}
+          <option value="{{ cat.id }}">{{ cat.icon }} {{ cat.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-4);margin-bottom:var(--sp-5)">
+        <div>
+          <label class="label">Minimal byudjet ($)</label>
+          <input type="number" name="budget_min" class="input" placeholder="50" min="1" value="{{ request.POST.budget_min|default:'' }}">
+        </div>
+        <div>
+          <label class="label">Maksimal byudjet ($)</label>
+          <input type="number" name="budget_max" class="input" placeholder="500" min="1" value="{{ request.POST.budget_max|default:'' }}">
+        </div>
+      </div>
+
+      <div style="margin-bottom:var(--sp-7)">
+        <label class="label">Deadline (ixtiyoriy)</label>
+        <input type="date" name="deadline" class="input" value="{{ request.POST.deadline|default:'' }}">
+      </div>
+
+      <div style="display:flex;gap:var(--sp-4)">
+        <a href="{% url 'client_briefs' %}" class="btn btn-ghost" style="flex:1;text-align:center">Bekor qilish</a>
+        <button type="submit" class="btn btn-primary" style="flex:2;padding:var(--sp-4)">📋 E'lon qilish 🚀</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

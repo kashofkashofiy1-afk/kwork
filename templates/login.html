@@ -1,0 +1,119 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Kirish — FreelanceHub</title>
+  <link rel="stylesheet" href="{% static 'css/variables.css' %}">
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  <link rel="stylesheet" href="{% static 'css/layout.css' %}">
+  <style>
+    body{background:var(--neutral-50);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:var(--sp-6)}
+    .auth-wrap{display:grid;grid-template-columns:1fr 1fr;max-width:960px;width:100%;border-radius:var(--r-3xl);overflow:hidden;box-shadow:var(--shadow-xl)}
+    .auth-deco{background:linear-gradient(160deg,#0d0d1a 0%,#1a1a40 60%,#12122a 100%);padding:var(--sp-12);display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+    .auth-deco::after{content:"";position:absolute;top:-30%;right:-20%;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(91,91,214,.25),transparent 70%);pointer-events:none}
+    .auth-deco::before{content:"";position:absolute;bottom:-20%;left:-10%;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(255,97,84,.15),transparent 70%);pointer-events:none}
+    .auth-form-pane{background:var(--bg-card);padding:var(--sp-12);display:flex;flex-direction:column;justify-content:center}
+    .input-wrapper{position:relative}
+    .toggle-password{position:absolute;right:14px;top:50%;transform:translateY(-50%);cursor:pointer;background:none;border:none;color:var(--text-muted);font-size:16px}
+    @media(max-width:680px){.auth-deco{display:none}.auth-wrap{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<div class="auth-wrap">
+
+  <!-- LEFT DECO -->
+  <div class="auth-deco">
+    <div style="position:relative;z-index:1">
+      <a href="{% url 'home' %}" style="display:flex;align-items:center;gap:12px;text-decoration:none">
+        <div class="logo-mark">F</div>
+        <span style="font-family:var(--font-display);font-size:var(--fs-xl);font-weight:800;color:#fff">Freelance<span style="color:#7b7be8">Hub</span></span>
+      </a>
+    </div>
+    <div style="position:relative;z-index:1">
+      <h2 style="font-family:var(--font-display);font-size:3rem;font-weight:800;color:#fff;line-height:1.15;margin-bottom:var(--sp-5)">Connect.<br>Create.<br>Get Paid.</h2>
+      <p style="color:#7070a0;font-size:var(--fs-sm);line-height:1.7;margin-bottom:var(--sp-8)">O'zbek freelance bozorining eng yirik platformasi. 50,000+ freelancer va clientlar ishonadi.</p>
+      <div style="display:flex;flex-direction:column;gap:var(--sp-3)">
+        <div style="display:flex;align-items:center;gap:12px;color:#9090c0;font-size:var(--fs-sm)"><span style="color:var(--brand-green)">✓</span> 50,000+ tasdiqlangan freelancerlar</div>
+        <div style="display:flex;align-items:center;gap:12px;color:#9090c0;font-size:var(--fs-sm)"><span style="color:var(--brand-green)">✓</span> Xavfsiz escrow to'lov tizimi</div>
+        <div style="display:flex;align-items:center;gap:12px;color:#9090c0;font-size:var(--fs-sm)"><span style="color:var(--brand-green)">✓</span> 98% mijoz qoniqish darajasi</div>
+      </div>
+    </div>
+    <div style="position:relative;z-index:1;color:#303050;font-size:var(--fs-xs)">© 2025 FreelanceHub. Barcha huquqlar himoyalangan.</div>
+  </div>
+
+  <!-- RIGHT FORM -->
+  <div class="auth-form-pane">
+    <div style="max-width:360px;margin:0 auto;width:100%">
+      <h1 style="font-family:var(--font-display);font-size:var(--fs-3xl);font-weight:800;margin-bottom:var(--sp-2)">Xush kelibsiz 👋</h1>
+      <p style="color:var(--text-secondary);font-size:var(--fs-sm);margin-bottom:var(--sp-7)">FreelanceHub hisobingizga kiring</p>
+
+      <!-- Demo quick access -->
+      <div style="background:rgba(91,91,214,.06);border:1px solid rgba(91,91,214,.2);border-radius:var(--r-xl);padding:var(--sp-4);margin-bottom:var(--sp-6)">
+        <div style="font-size:var(--fs-xs);font-weight:700;color:var(--brand-primary);text-transform:uppercase;letter-spacing:.06em;margin-bottom:var(--sp-3)">⚡ Demo kirish</div>
+        <div style="display:flex;gap:var(--sp-2);flex-wrap:wrap">
+          <button class="btn btn-sm" style="background:rgba(91,91,214,.12);color:var(--brand-primary);border-color:rgba(91,91,214,.3)" onclick="fillDemo('ali_client','pass123')">👤 Client</button>
+          <button class="btn btn-sm" style="background:rgba(34,197,94,.12);color:#22c55e;border-color:rgba(34,197,94,.3)" onclick="fillDemo('john_dev','pass123')">💼 Freelancer</button>
+          <button class="btn btn-sm" style="background:rgba(249,115,22,.12);color:#f97316;border-color:rgba(249,115,22,.3)" onclick="fillDemo('admin','admin123')">⚙️ Admin</button>
+        </div>
+      </div>
+
+      <!-- Messages -->
+      {% if messages %}
+        {% for message in messages %}
+        <div style="padding:var(--sp-3) var(--sp-4);border-radius:var(--r-lg);margin-bottom:var(--sp-4);
+          {% if message.tags == 'error' %}background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:#ef4444;
+          {% else %}background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);color:#22c55e;{% endif %}
+          font-size:var(--fs-sm)">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+
+      <!-- Form -->
+      <form method="POST" action="{% url 'login' %}{% if request.GET.next %}?next={{ request.GET.next }}{% endif %}">
+        {% csrf_token %}
+
+        <div style="margin-bottom:var(--sp-5)">
+          <label class="label">Username</label>
+          <input type="text" name="username" class="input" placeholder="username" required autofocus
+                 value="{{ request.POST.username|default:'' }}" id="inp-username">
+        </div>
+
+        <div style="margin-bottom:var(--sp-5)">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--sp-2)">
+            <label class="label" style="margin:0">Parol</label>
+            <a href="#" style="font-size:var(--fs-xs);color:var(--brand-primary)">Parolni unutdingizmi?</a>
+          </div>
+          <div class="input-wrapper">
+            <input type="password" name="password" class="input" placeholder="••••••••" required id="inp-password">
+            <button type="button" class="toggle-password" onclick="togglePwd()">👁</button>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:var(--sp-3);margin-bottom:var(--sp-6)">
+          <input type="checkbox" id="remember" style="width:16px;height:16px;accent-color:var(--brand-primary)">
+          <label for="remember" style="font-size:var(--fs-sm);color:var(--text-secondary)">Meni eslab qol</label>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:var(--sp-4)">Kirish →</button>
+      </form>
+
+      <p style="text-align:center;font-size:var(--fs-sm);color:var(--text-secondary);margin-top:var(--sp-6)">
+        Hisobingiz yo'qmi? <a href="{% url 'register' %}" style="color:var(--brand-primary);font-weight:700">Ro'yxatdan o'ting</a>
+      </p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function fillDemo(u, p){
+  document.getElementById('inp-username').value = u;
+  document.getElementById('inp-password').value = p;
+}
+function togglePwd(){
+  const inp = document.getElementById('inp-password');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>{% block title %}Client{% endblock %} — FreelanceHub</title>
+  <link rel="stylesheet" href="{% static 'css/variables.css' %}">
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  <link rel="stylesheet" href="{% static 'css/layout.css' %}">
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+<div class="app-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <a href="{% url 'home' %}" class="navbar-logo sidebar-logo">
+        <div class="logo-mark">F</div>
+        <span class="logo-text">Freelance<span>Hub</span></span>
+      </a>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">Asosiy</div>
+
+      <a href="{% url 'client_dashboard' %}" class="nav-item {% if request.resolver_match.url_name == 'client_dashboard' %}active{% endif %}">
+        <span class="nav-item-icon">📊</span><span>Dashboard</span>
+      </a>
+      <a href="{% url 'services' %}" class="nav-item {% if request.resolver_match.url_name == 'services' %}active{% endif %}">
+        <span class="nav-item-icon">🔍</span><span>Xizmatlar</span>
+      </a>
+      <a href="{% url 'client_orders' %}" class="nav-item {% if request.resolver_match.url_name == 'client_orders' %}active{% endif %}">
+        <span class="nav-item-icon">📦</span><span>Buyurtmalarim</span>
+        {% if active_order_count %}<span class="nav-item-badge">{{ active_order_count }}</span>{% endif %}
+      </a>
+      <a href="{% url 'client_favorites' %}" class="nav-item {% if request.resolver_match.url_name == 'client_favorites' %}active{% endif %}">
+        <span class="nav-item-icon">❤️</span><span>Saqlangan</span>
+      </a>
+      <a href="{% url 'client_briefs' %}" class="nav-item {% if request.resolver_match.url_name == 'client_briefs' %}active{% endif %}">
+        <span class="nav-item-icon">📋</span><span>Loyihalarim</span>
+      </a>
+
+      <div class="sidebar-section-label" style="margin-top:var(--sp-4)">Hisob</div>
+      <a href="{% url 'client_wallet' %}" class="nav-item {% if request.resolver_match.url_name == 'client_wallet' %}active{% endif %}">
+        <span class="nav-item-icon">💰</span><span>Hamyon</span>
+        {% if user_profile %}<span style="font-size:11px;color:var(--brand-primary);margin-left:auto">${{ user_profile.wallet_balance|floatformat:0 }}</span>{% endif %}
+      </a>
+      <a href="{% url 'home' %}" class="nav-item">
+        <span class="nav-item-icon">🌐</span><span>Bosh sahifa</span>
+      </a>
+      <a href="{% url 'logout' %}" class="nav-item">
+        <span class="nav-item-icon">🚪</span><span>Chiqish</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        {% if user_profile and user_profile.avatar %}
+          <img src="{{ user_profile.avatar.url }}" class="avatar avatar-sm" style="object-fit:cover">
+        {% else %}
+          <div class="avatar avatar-sm" style="font-size:12px">
+            {% if user_profile %}{{ user_profile.get_initials }}{% else %}?{% endif %}
+          </div>
+        {% endif %}
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name">{{ user.get_full_name|default:user.username }}</div>
+          <div class="sidebar-user-role">Client</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="app-main">
+    <div class="topbar">
+      <div class="topbar-title">{% block page_title %}Dashboard{% endblock %}</div>
+      <div class="topbar-actions">
+        <div style="position:relative">
+          <button class="topbar-icon-btn" id="notif-btn" onclick="document.getElementById('np').style.display=document.getElementById('np').style.display==='none'?'block':'none'">
+            🔔{% if unread_notif_count %}<span class="notif-dot"></span>{% endif %}
+          </button>
+          <div id="np" style="display:none;position:absolute;right:0;top:44px;width:300px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-xl);box-shadow:var(--shadow-xl);z-index:100;padding:var(--sp-4)">
+            <div style="font-weight:700;font-size:var(--fs-sm);margin-bottom:var(--sp-3)">Bildirishnomalar</div>
+            <p style="color:var(--text-muted);font-size:var(--fs-sm);text-align:center;padding:var(--sp-4)">Yangi bildirishnoma yo'q</p>
+          </div>
+        </div>
+        <a href="{% url 'services' %}" class="btn btn-primary btn-sm">🔍 Xizmat toping</a>
+        {% block topbar_actions %}{% endblock %}
+      </div>
+    </div>
+
+    {% if messages %}
+    <div style="padding:0 var(--sp-8) var(--sp-2)">
+      {% for message in messages %}
+      <div style="padding:var(--sp-3) var(--sp-4);border-radius:var(--r-lg);margin-bottom:var(--sp-2);font-size:var(--fs-sm);
+        {% if message.tags == 'error' %}background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:#ef4444;
+        {% elif message.tags == 'warning' %}background:rgba(249,115,22,.1);border:1px solid rgba(249,115,22,.3);color:#f97316;
+        {% else %}background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);color:#22c55e;{% endif %}">
+        {{ message }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="page-content page-fade-in">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+</div>
+<script src="{% static 'js/main.js' %}"></script>
+<script src="{% static 'js/dashboard.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

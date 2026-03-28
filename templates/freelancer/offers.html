@@ -1,0 +1,105 @@
+{% extends 'freelancer/base.html' %}
+{% block title %}Takliflar{% endblock %}
+{% block page_title %}Custom Takliflar{% endblock %}
+
+{% block content %}
+<div style="display:grid;grid-template-columns:2fr 1fr;gap:var(--sp-6);align-items:start">
+
+  <!-- Sent offers list -->
+  <div>
+    <div style="font-size:var(--fs-lg);font-weight:700;margin-bottom:var(--sp-5)">Yuborilgan takliflar</div>
+    {% if offers %}
+    <div style="display:flex;flex-direction:column;gap:var(--sp-4)">
+      {% for offer in offers %}
+      <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-2xl);padding:var(--sp-5)" class="animate-on-scroll">
+        <div style="display:flex;align-items:start;justify-content:space-between;gap:var(--sp-4)">
+          <div>
+            <div style="display:flex;align-items:center;gap:var(--sp-3);margin-bottom:var(--sp-2)">
+              <div class="avatar" style="width:32px;height:32px;font-size:12px">{{ offer.client.profile.get_initials }}</div>
+              <div>
+                <div style="font-weight:700;font-size:var(--fs-sm)">{{ offer.client.get_full_name|default:offer.client.username }}</div>
+                <div style="font-size:11px;color:var(--text-muted)">{{ offer.created_at|date:"d.m.Y" }}</div>
+              </div>
+            </div>
+            <div style="font-size:var(--fs-sm);font-weight:600;margin-bottom:var(--sp-1)">{{ offer.title }}</div>
+            {% if offer.description %}<p style="font-size:var(--fs-xs);color:var(--text-secondary);margin-bottom:var(--sp-2)">{{ offer.description|truncatechars:120 }}</p>{% endif %}
+            <div style="display:flex;gap:var(--sp-4);font-size:var(--fs-xs);color:var(--text-muted)">
+              <span>💰 ${{ offer.price }}</span>
+              <span>⏱ {{ offer.delivery_days }} kun</span>
+              <span>📅 {{ offer.expires_at|date:"d.m.Y" }} gacha</span>
+            </div>
+          </div>
+          <span style="font-size:11px;padding:3px 10px;border-radius:20px;font-weight:600;flex-shrink:0;
+            {% if offer.status == 'pending' %}background:rgba(234,179,8,.12);color:#ca8a04;
+            {% elif offer.status == 'accepted' %}background:rgba(34,197,94,.12);color:#22c55e;
+            {% elif offer.status == 'declined' %}background:rgba(239,68,68,.12);color:#ef4444;
+            {% else %}background:rgba(156,163,175,.12);color:var(--text-muted);{% endif %}">
+            {{ offer.get_status_display }}
+          </span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align:center;padding:var(--sp-14);background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-2xl)">
+      <div style="font-size:48px;margin-bottom:var(--sp-3)">📋</div>
+      <p style="color:var(--text-muted)">Hali taklif yuborilmagan</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Create offer form -->
+  <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-2xl);padding:var(--sp-6);position:sticky;top:var(--sp-6)">
+    <h2 style="font-size:var(--fs-lg);font-weight:700;margin-bottom:var(--sp-5)">📤 Yangi taklif yuborish</h2>
+    <form method="POST">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="create">
+      <div style="margin-bottom:var(--sp-4)">
+        <label class="label">Client *</label>
+        <select name="client_id" class="input" required>
+          <option value="">Client tanlang</option>
+          {% for c in clients %}
+          <option value="{{ c.id }}">{{ c.get_full_name|default:c.username }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div style="margin-bottom:var(--sp-4)">
+        <label class="label">Xizmat (ixtiyoriy)</label>
+        <select name="service" class="input">
+          <option value="">—</option>
+          {% for svc in my_services %}
+          <option value="{{ svc.id }}">{{ svc.title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div style="margin-bottom:var(--sp-4)">
+        <label class="label">Sarlavha *</label>
+        <input type="text" name="title" class="input" placeholder="Taklif nomi" required>
+      </div>
+      <div style="margin-bottom:var(--sp-4)">
+        <label class="label">Tavsif</label>
+        <textarea name="description" class="input" rows="3" style="resize:none" placeholder="Nima qilasiz..."></textarea>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3);margin-bottom:var(--sp-4)">
+        <div>
+          <label class="label">Narx ($) *</label>
+          <input type="number" name="price" class="input" placeholder="100" min="1" required>
+        </div>
+        <div>
+          <label class="label">Kun *</label>
+          <input type="number" name="delivery_days" class="input" value="7" min="1" required>
+        </div>
+      </div>
+      <div style="margin-bottom:var(--sp-5)">
+        <label class="label">Muddati (kun)</label>
+        <select name="expires_in" class="input">
+          <option value="1">1 kun</option>
+          <option value="3" selected>3 kun</option>
+          <option value="7">7 kun</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%">📤 Yuborish</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

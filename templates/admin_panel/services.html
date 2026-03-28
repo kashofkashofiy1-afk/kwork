@@ -1,0 +1,122 @@
+{% extends 'admin_panel/base.html' %}
+{% load static %}
+
+{% block title %}Xizmatlar{% endblock %}
+{% block page_title %}Xizmatlar boshqaruvi{% endblock %}
+
+{% block content %}
+
+<!-- Filters -->
+<div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-xl);padding:var(--sp-4) var(--sp-5);margin-bottom:var(--sp-6);display:flex;gap:var(--sp-4);flex-wrap:wrap">
+  <form method="GET" style="display:flex;gap:var(--sp-4);align-items:center;flex:1;flex-wrap:wrap">
+    <div style="position:relative;flex:1;min-width:200px">
+      <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text-muted)">🔍</span>
+      <input type="text" name="q" value="{{ query }}" class="input" placeholder="Xizmat nomi, freelancer…" style="padding-left:40px">
+    </div>
+    <select name="cat" class="input" style="width:auto">
+      <option value="">Barcha kategoriya</option>
+      {% for cat in categories %}
+      <option value="{{ cat.id }}" {% if cat_filter == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.icon }} {{ cat.name }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-primary btn-sm">Qidirish</button>
+    {% if query or cat_filter %}<a href="{% url 'admin_services' %}" class="btn btn-ghost btn-sm">✕ Tozalash</a>{% endif %}
+  </form>
+</div>
+
+<!-- Table -->
+<div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-2xl);overflow:hidden">
+  <div style="overflow-x:auto">
+    <table style="width:100%;border-collapse:collapse">
+      <thead>
+        <tr style="background:var(--neutral-50)">
+          <th style="padding:var(--sp-4) var(--sp-5);text-align:left;font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase">Xizmat</th>
+          <th style="padding:var(--sp-4) var(--sp-5);text-align:left;font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase">Freelancer</th>
+          <th style="padding:var(--sp-4) var(--sp-5);text-align:left;font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase">Kategoriya</th>
+          <th style="padding:var(--sp-4) var(--sp-5);text-align:center;font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase">Ko'rishlar</th>
+          <th style="padding:var(--sp-4) var(--sp-5);text-align:center;font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase">Buyurtmalar</th>
+          <th style="padding:var(--sp-4) var(--sp-5);text-align:center;font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase">Reyting</th>
+          <th style="padding:var(--sp-4) var(--sp-5);text-align:center;font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase">Holat</th>
+          <th style="padding:var(--sp-4) var(--sp-5);text-align:center;font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase">Amallar</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for svc in services %}
+        <tr style="border-top:1px solid var(--border)" class="animate-on-scroll">
+          <td style="padding:var(--sp-4) var(--sp-5)">
+            <div style="display:flex;align-items:center;gap:var(--sp-3)">
+              <div style="width:44px;height:44px;border-radius:var(--r-lg);overflow:hidden;background:var(--neutral-50);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">
+                {% if svc.cover_image %}
+                  <img src="{{ svc.cover_image.url }}" style="width:100%;height:100%;object-fit:cover">
+                {% else %}
+                  {{ svc.category.icon|default:"💼" }}
+                {% endif %}
+              </div>
+              <div>
+                <div style="font-size:var(--fs-sm);font-weight:600;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ svc.title }}</div>
+                <div style="font-size:11px;color:var(--text-muted)">{{ svc.created_at|date:"d.m.Y" }}</div>
+              </div>
+            </div>
+          </td>
+          <td style="padding:var(--sp-4) var(--sp-5)">
+            <div style="display:flex;align-items:center;gap:var(--sp-2)">
+              <div class="avatar" style="width:28px;height:28px;font-size:10px">
+                {% if svc.freelancer.profile %}{{ svc.freelancer.profile.get_initials }}{% endif %}
+              </div>
+              <span style="font-size:var(--fs-sm)">{{ svc.freelancer.get_full_name|default:svc.freelancer.username }}</span>
+            </div>
+          </td>
+          <td style="padding:var(--sp-4) var(--sp-5)">
+            {% if svc.category %}
+            <span style="font-size:var(--fs-sm)">{{ svc.category.icon }} {{ svc.category.name }}</span>
+            {% else %}
+            <span style="color:var(--text-muted);font-size:var(--fs-sm)">—</span>
+            {% endif %}
+          </td>
+          <td style="padding:var(--sp-4) var(--sp-5);text-align:center;font-size:var(--fs-sm)">{{ svc.views_count }}</td>
+          <td style="padding:var(--sp-4) var(--sp-5);text-align:center;font-size:var(--fs-sm);font-weight:600">{{ svc.order_count|default:0 }}</td>
+          <td style="padding:var(--sp-4) var(--sp-5);text-align:center">
+            {% if svc.avg_rating %}
+            <span style="color:#f59e0b;font-size:12px">★</span>
+            <span style="font-size:var(--fs-sm);font-weight:600">{{ svc.avg_rating|floatformat:1 }}</span>
+            {% else %}
+            <span style="color:var(--text-muted);font-size:var(--fs-sm)">—</span>
+            {% endif %}
+          </td>
+          <td style="padding:var(--sp-4) var(--sp-5);text-align:center">
+            {% if svc.is_active %}
+            <span style="font-size:11px;padding:3px 10px;border-radius:20px;background:rgba(34,197,94,.12);color:#22c55e">✅ Faol</span>
+            {% else %}
+            <span style="font-size:11px;padding:3px 10px;border-radius:20px;background:rgba(239,68,68,.12);color:#ef4444">🚫 Yashirin</span>
+            {% endif %}
+          </td>
+          <td style="padding:var(--sp-4) var(--sp-5);text-align:center">
+            <div style="display:flex;align-items:center;justify-content:center;gap:var(--sp-2)">
+              <form method="POST" style="display:inline">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="toggle">
+                <input type="hidden" name="service_id" value="{{ svc.id }}">
+                <button type="submit" class="btn btn-ghost btn-sm" style="padding:4px 10px;font-size:11px">
+                  {% if svc.is_active %}🚫 Yashir{% else %}✅ Faollashtir{% endif %}
+                </button>
+              </form>
+              <form method="POST" style="display:inline" onsubmit="return confirm('\"{{ svc.title }}\" xizmatini o\'chirish tasdiqlaysizmi?')">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="delete">
+                <input type="hidden" name="service_id" value="{{ svc.id }}">
+                <button type="submit" class="btn btn-sm" style="padding:4px 10px;font-size:11px;background:rgba(239,68,68,.1);color:#ef4444;border-color:rgba(239,68,68,.3)">🗑️</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" style="text-align:center;padding:var(--sp-12);color:var(--text-muted)">Xizmat topilmadi</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div style="padding:var(--sp-4) var(--sp-5);border-top:1px solid var(--border);font-size:var(--fs-xs);color:var(--text-muted)">
+    Jami: {{ services|length }} ta xizmat
+  </div>
+</div>
+{% endblock %}

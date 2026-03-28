@@ -1,0 +1,163 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Ro'yxatdan o'tish — FreelanceHub</title>
+  <link rel="stylesheet" href="{% static 'css/variables.css' %}">
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  <link rel="stylesheet" href="{% static 'css/layout.css' %}">
+  <style>
+    body{background:var(--neutral-50);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:var(--sp-6)}
+    .auth-wrap{display:grid;grid-template-columns:1fr 1.2fr;max-width:980px;width:100%;border-radius:var(--r-3xl);overflow:hidden;box-shadow:var(--shadow-xl)}
+    .auth-deco{background:linear-gradient(160deg,#0a1a0a 0%,#0d260d 60%,#0a180a 100%);padding:var(--sp-10);display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+    .auth-deco::after{content:"";position:absolute;top:10%;right:-10%;width:350px;height:350px;border-radius:50%;background:radial-gradient(circle,rgba(34,197,94,.2),transparent 70%);pointer-events:none}
+    .auth-form-pane{background:var(--bg-card);padding:var(--sp-10);overflow-y:auto;max-height:100vh}
+    .role-card{border:2px solid var(--border);border-radius:var(--r-xl);padding:var(--sp-4);cursor:pointer;transition:all var(--t-fast);user-select:none;text-align:center}
+    .role-card:hover{border-color:var(--brand-primary)}
+    .role-card.selected{border-color:var(--brand-primary);background:rgba(91,91,214,.05)}
+    .input-wrapper{position:relative}
+    .toggle-password{position:absolute;right:14px;top:50%;transform:translateY(-50%);cursor:pointer;background:none;border:none;color:var(--text-muted);font-size:16px}
+    @media(max-width:680px){.auth-deco{display:none}.auth-wrap{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<div class="auth-wrap">
+
+  <div class="auth-deco">
+    <div style="position:relative;z-index:1">
+      <a href="{% url 'home' %}" style="display:flex;align-items:center;gap:12px;text-decoration:none">
+        <div class="logo-mark">F</div>
+        <span style="font-family:var(--font-display);font-size:var(--fs-xl);font-weight:800;color:#fff">Freelance<span style="color:#6be8a0">Hub</span></span>
+      </a>
+    </div>
+    <div style="position:relative;z-index:1">
+      <h2 style="font-family:var(--font-display);font-size:2.6rem;font-weight:800;color:#fff;line-height:1.2;margin-bottom:var(--sp-5)">50,000+ ga<br>qo'shiling</h2>
+      <p style="color:#508050;font-size:var(--fs-sm);line-height:1.7;margin-bottom:var(--sp-6)">2 daqiqada bepul hisob yarating va ish boshlang.</p>
+      <div style="background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.2);border-radius:var(--r-xl);padding:var(--sp-5)">
+        <div style="font-size:var(--fs-xs);color:#4caf50;font-weight:700;margin-bottom:var(--sp-3);text-transform:uppercase;letter-spacing:.06em">Bepul ro'yxatdan o'ting</div>
+        <div style="display:flex;flex-direction:column;gap:var(--sp-2)">
+          <div style="display:flex;align-items:center;gap:10px;color:#70b870;font-size:var(--fs-sm)"><span>🛡️</span> Birinchi buyurtmada komissiya yo'q</div>
+          <div style="display:flex;align-items:center;gap:10px;color:#70b870;font-size:var(--fs-sm)"><span>💬</span> Cheksiz xabar</div>
+          <div style="display:flex;align-items:center;gap:10px;color:#70b870;font-size:var(--fs-sm)"><span>📊</span> Loyiha kuzatuv tizimi</div>
+          <div style="display:flex;align-items:center;gap:10px;color:#70b870;font-size:var(--fs-sm)"><span>🏆</span> Gamification va badge tizimi</div>
+          <div style="display:flex;align-items:center;gap:10px;color:#70b870;font-size:var(--fs-sm)"><span>🎁</span> Referal bonus $10</div>
+        </div>
+      </div>
+    </div>
+    <div style="color:#1a3a1a;font-size:var(--fs-xs);position:relative;z-index:1">© 2025 FreelanceHub</div>
+  </div>
+
+  <div class="auth-form-pane">
+    <div style="max-width:400px;margin:0 auto;width:100%">
+      <h1 style="font-family:var(--font-display);font-size:var(--fs-3xl);font-weight:800;margin-bottom:var(--sp-1)">Hisob yarating</h1>
+      <p style="color:var(--text-secondary);font-size:var(--fs-sm);margin-bottom:var(--sp-6)">
+        Allaqachon hisobingiz bormi? <a href="{% url 'login' %}" style="color:var(--brand-primary);font-weight:700">Kiring</a>
+      </p>
+
+      {% if messages %}
+        {% for message in messages %}
+        <div style="padding:var(--sp-3) var(--sp-4);border-radius:var(--r-lg);margin-bottom:var(--sp-4);
+          {% if message.tags == 'error' %}background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:#ef4444;
+          {% else %}background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);color:#22c55e;{% endif %}
+          font-size:var(--fs-sm)">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+
+      <form method="POST" action="{% url 'register' %}">
+        {% csrf_token %}
+
+        <div style="margin-bottom:var(--sp-6)">
+          <label class="label">Men kimman?</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3)" id="role-grid">
+            <div class="role-card selected" onclick="selectRole(this,'client')" id="role-client">
+              <div style="font-size:28px;margin-bottom:var(--sp-2)">👤</div>
+              <div style="font-weight:700;font-size:var(--fs-sm)">Client</div>
+              <div style="font-size:var(--fs-xs);color:var(--text-muted)">Ishni topshiraman</div>
+            </div>
+            <div class="role-card" onclick="selectRole(this,'freelancer')" id="role-freelancer">
+              <div style="font-size:28px;margin-bottom:var(--sp-2)">💼</div>
+              <div style="font-weight:700;font-size:var(--fs-sm)">Freelancer</div>
+              <div style="font-size:var(--fs-xs);color:var(--text-muted)">Xizmat ko'rsataman</div>
+            </div>
+          </div>
+          <input type="hidden" name="role" id="role-input" value="client">
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3);margin-bottom:var(--sp-4)">
+          <div>
+            <label class="label">Ism</label>
+            <input type="text" name="first_name" class="input" placeholder="Ism" value="{{ request.POST.first_name }}">
+          </div>
+          <div>
+            <label class="label">Familiya</label>
+            <input type="text" name="last_name" class="input" placeholder="Familiya" value="{{ request.POST.last_name }}">
+          </div>
+        </div>
+
+        <div style="margin-bottom:var(--sp-4)">
+          <label class="label">Username *</label>
+          <input type="text" name="username" class="input" placeholder="falonchi_dev" required
+                 value="{{ request.POST.username }}" autocomplete="username">
+        </div>
+
+        <div style="margin-bottom:var(--sp-4)">
+          <label class="label">Email</label>
+          <input type="email" name="email" class="input" placeholder="email@example.com"
+                 value="{{ request.POST.email }}">
+        </div>
+
+        <div style="margin-bottom:var(--sp-4)">
+          <label class="label">Parol *</label>
+          <div class="input-wrapper">
+            <input type="password" name="password1" class="input" placeholder="Kamida 6 belgi" required id="pwd1">
+            <button type="button" class="toggle-password" onclick="togglePwd('pwd1')">👁</button>
+          </div>
+        </div>
+
+        <div style="margin-bottom:var(--sp-4)">
+          <label class="label">Parolni tasdiqlang *</label>
+          <div class="input-wrapper">
+            <input type="password" name="password2" class="input" placeholder="Parolni qayta kiriting" required id="pwd2">
+            <button type="button" class="toggle-password" onclick="togglePwd('pwd2')">👁</button>
+          </div>
+        </div>
+
+        <div style="margin-bottom:var(--sp-5)">
+          <label class="label">Referal kodi (ixtiyoriy)</label>
+          <input type="text" name="ref_code" class="input" placeholder="ABCD1234"
+                 value="{% if request.GET.ref_code %}{{ request.GET.ref_code }}{% elif request.POST.ref_code %}{{ request.POST.ref_code }}{% endif %}"
+                 style="text-transform:uppercase">
+        </div>
+
+        <div style="display:flex;align-items:flex-start;gap:var(--sp-3);margin-bottom:var(--sp-6)">
+          <input type="checkbox" id="terms" required style="width:16px;height:16px;margin-top:2px;accent-color:var(--brand-primary)">
+          <label for="terms" style="font-size:var(--fs-xs);color:var(--text-secondary);line-height:1.6">
+            <a href="#" style="color:var(--brand-primary)">Foydalanish shartlari</a> va
+            <a href="#" style="color:var(--brand-primary)">Maxfiylik siyosati</a>ga roziman
+          </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:var(--sp-4)">
+          Hisob yaratish 🚀
+        </button>
+      </form>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function selectRole(el, role){
+  document.querySelectorAll('.role-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('role-input').value = role;
+}
+function togglePwd(id){
+  const inp = document.getElementById(id);
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Chat — FreelanceHub</title>
+  <link rel="stylesheet" href="{% static 'css/variables.css' %}">
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  <link rel="stylesheet" href="{% static 'css/layout.css' %}">
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+  <style>
+    body{overflow:hidden}
+    .chat-wrap{display:grid;grid-template-columns:300px 1fr;height:calc(100vh - 60px)}
+    .sidebar-chat{background:var(--bg-card);border-right:1px solid var(--border);overflow-y:auto;display:flex;flex-direction:column}
+    .c-item{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--border);text-decoration:none;color:inherit;transition:background .12s}
+    .c-item:hover{background:rgba(91,91,214,.05)}
+    .c-item.active{background:rgba(91,91,214,.08);border-left:3px solid var(--brand-primary)}
+    .msgs{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:10px}
+    .bubble{max-width:70%;padding:10px 14px;border-radius:14px;font-size:var(--fs-sm);line-height:1.55;word-break:break-word}
+    .bubble.mine{align-self:flex-end;background:var(--brand-primary);color:#fff;border-bottom-right-radius:3px}
+    .bubble.theirs{align-self:flex-start;background:var(--bg-card);border:1px solid var(--border);border-bottom-left-radius:3px}
+    .t{font-size:10px;opacity:.6;margin-top:3px}
+    .input-bar{padding:14px 18px;border-top:1px solid var(--border);background:var(--bg-card)}
+  </style>
+</head>
+<body>
+<!-- Navbar -->
+<header class="navbar" style="position:sticky;top:0;z-index:100;height:60px">
+  <div class="navbar-inner">
+    <a href="{% url 'home' %}" class="navbar-logo"><div class="logo-mark">F</div><span class="logo-text">Freelance<span>Hub</span></span></a>
+    <span style="font-size:var(--fs-sm);font-weight:600">💬 Chat</span>
+    <div class="navbar-actions">
+      {% if user_profile %}
+        {% if user_profile.role == 'freelancer' %}<a href="{% url 'freelancer_dashboard' %}" class="btn btn-ghost btn-sm">← Dashboard</a>
+        {% elif user_profile.role == 'client' %}<a href="{% url 'client_dashboard' %}" class="btn btn-ghost btn-sm">← Dashboard</a>
+        {% else %}<a href="{% url 'admin_dashboard' %}" class="btn btn-ghost btn-sm">← Admin</a>{% endif %}
+      {% endif %}
+    </div>
+  </div>
+</header>
+
+<div class="chat-wrap">
+
+  <!-- Contacts -->
+  <div class="sidebar-chat">
+    <div style="padding:12px 18px;border-bottom:1px solid var(--border);font-weight:700;font-size:var(--fs-sm)">
+      Suhbatlar
+      {% if unread_msg_count %}<span style="background:var(--brand-primary);color:#fff;font-size:10px;padding:2px 7px;border-radius:20px;margin-left:8px">{{ unread_msg_count }}</span>{% endif %}
+    </div>
+
+    {% for c in contacts %}
+    <a href="{% url 'chat' %}?u={{ c.id }}" class="c-item {% if selected_user.id == c.id %}active{% endif %}">
+      <div class="avatar avatar-sm" style="font-size:12px;flex-shrink:0">{{ c.profile.get_initials }}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:var(--fs-sm);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ c.get_full_name|default:c.username }}</div>
+        <div style="font-size:11px;color:var(--text-muted)">{% if c.profile.role == 'freelancer' %}💼{% elif c.profile.role == 'client' %}👤{% else %}⚙️{% endif %} {{ c.profile.role|capfirst }}</div>
+      </div>
+    </a>
+    {% endfor %}
+
+    {% if suggested %}
+    <div style="padding:8px 18px;font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;border-top:1px solid var(--border);margin-top:8px">Faol buyurtmalar</div>
+    {% for s in suggested %}
+    <a href="{% url 'chat' %}?u={{ s.id }}" class="c-item">
+      <div class="avatar avatar-sm" style="font-size:12px;flex-shrink:0">{{ s.profile.get_initials }}</div>
+      <div>
+        <div style="font-size:var(--fs-sm);font-weight:600">{{ s.get_full_name|default:s.username }}</div>
+        <div style="font-size:11px;color:var(--brand-primary)">Yangi suhbat</div>
+      </div>
+    </a>
+    {% endfor %}
+    {% endif %}
+
+    {% if not contacts and not suggested %}
+    <div style="padding:32px 18px;text-align:center;color:var(--text-muted)">
+      <div style="font-size:36px;margin-bottom:12px">💬</div>
+      <p style="font-size:var(--fs-sm)">Hali suhbat yo'q</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Chat area -->
+  {% if selected_user %}
+  <div style="display:flex;flex-direction:column;height:100%;overflow:hidden">
+
+    <!-- Header -->
+    <div style="padding:14px 20px;border-bottom:1px solid var(--border);background:var(--bg-card);display:flex;align-items:center;gap:12px;flex-shrink:0">
+      <div class="avatar avatar-sm" style="font-size:12px">{{ selected_user.profile.get_initials }}</div>
+      <div>
+        <div style="font-weight:700">{{ selected_user.get_full_name|default:selected_user.username }}</div>
+        <div style="font-size:11px;color:var(--text-muted)">{% if selected_user.profile.role == 'freelancer' %}💼 Freelancer{% elif selected_user.profile.role == 'client' %}👤 Client{% else %}⚙️ Admin{% endif %}{% if selected_user.profile.is_verified %} · ✓{% endif %}</div>
+      </div>
+      {% if selected_user.profile.role == 'freelancer' %}
+      <a href="{% url 'freelancer_profile' selected_user.username %}" class="btn btn-ghost btn-sm" style="margin-left:auto">👤 Profil</a>
+      {% endif %}
+    </div>
+
+    <!-- Messages -->
+    <div class="msgs" id="msgs">
+      {% if chat_messages %}
+        {% for msg in chat_messages %}
+        <div style="display:flex;flex-direction:column;{% if msg.sender == user %}align-items:flex-end{% else %}align-items:flex-start{% endif %}">
+          <div class="bubble {% if msg.sender == user %}mine{% else %}theirs{% endif %}">
+            {{ msg.content }}
+            <div class="t" style="text-align:{% if msg.sender == user %}right{% else %}left{% endif %}">
+              {{ msg.created_at|date:"H:i" }}{% if msg.sender == user %} · {% if msg.is_read %}✓✓{% else %}✓{% endif %}{% endif %}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--text-muted)">
+          <div style="font-size:48px">👋</div>
+          <div style="font-weight:600">{{ selected_user.get_full_name|default:selected_user.username }} bilan suhbat</div>
+          <div style="font-size:var(--fs-sm)">Birinchi xabarni yuboring!</div>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Input -->
+    <div class="input-bar">
+      <form method="POST" action="{% url 'chat' %}?u={{ selected_user.id }}" id="chat-form">
+        {% csrf_token %}
+        <div style="display:flex;gap:10px;align-items:flex-end">
+          <textarea name="content" id="msg-inp" class="input" rows="1"
+                    placeholder="Xabar yozing… (Enter — yuborish)"
+                    style="flex:1;resize:none;max-height:100px;overflow-y:auto;line-height:1.5"
+                    onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();this.form.submit()}"
+                    oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"></textarea>
+          <button type="submit" class="btn btn-primary" style="padding:10px 20px;flex-shrink:0">➤</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  {% else %}
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:var(--text-muted)">
+    <div style="font-size:72px">💬</div>
+    <h2 style="font-size:var(--fs-2xl);font-weight:700;color:var(--color-text-primary)">Suhbat tanlang</h2>
+    <p style="font-size:var(--fs-sm);max-width:300px;text-align:center">Chap paneldan mavjud suhbatni tanlang yoki buyurtma orqali yangi suhbat boshlang</p>
+  </div>
+  {% endif %}
+</div>
+
+<script src="{% static 'js/main.js' %}"></script>
+<script>
+const m = document.getElementById('msgs');
+if(m) m.scrollTop = m.scrollHeight;
+{% if selected_user %}
+setInterval(()=>{ if(document.visibilityState==='visible') location.reload(); }, 10000);
+{% endif %}
+</script>
+</body>
+</html>

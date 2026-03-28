@@ -1,0 +1,57 @@
+{% extends 'freelancer/base.html' %}
+{% block title %}Xizmatlarim{% endblock %}
+{% block page_title %}Mening xizmatlarim{% endblock %}
+{% block topbar_actions %}
+  <a href="{% url 'service_create' %}" class="btn btn-primary btn-sm">+ Yangi xizmat</a>
+{% endblock %}
+
+{% block content %}
+{% if services %}
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-5)">
+  {% for svc in services %}
+  <div class="animate-on-scroll" style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-2xl);overflow:hidden">
+    <div style="height:130px;background:linear-gradient(135deg,#1a1a35,#0d0d20);display:flex;align-items:center;justify-content:center;font-size:44px;position:relative">
+      {% if svc.cover_image %}<img src="{{ svc.cover_image.url }}" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0">{% else %}{{ svc.category.icon|default:"💼" }}{% endif %}
+      {% if not svc.is_active %}
+      <div style="position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center">
+        <span style="color:#fff;font-size:var(--fs-sm);font-weight:700">Yashirin</span>
+      </div>
+      {% endif %}
+    </div>
+    <div style="padding:var(--sp-4)">
+      <div style="font-size:var(--fs-sm);font-weight:700;margin-bottom:var(--sp-2);line-height:1.3">{{ svc.title }}</div>
+      <div style="display:flex;gap:var(--sp-4);font-size:var(--fs-xs);color:var(--text-muted);margin-bottom:var(--sp-3)">
+        <span>👁 {{ svc.views_count }}</span>
+        <span>📦 {{ svc.ord_cnt }} buyurtma</span>
+        {% if svc.avg_rat %}<span>⭐ {{ svc.avg_rat|floatformat:1 }}</span>{% endif %}
+      </div>
+      <div style="display:flex;gap:var(--sp-2)">
+        <a href="{% url 'service_edit' svc.id %}" class="btn btn-ghost btn-sm" style="flex:1;text-align:center">✏️ Tahrirlash</a>
+        <form method="POST" style="flex:1">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="toggle">
+          <input type="hidden" name="service_id" value="{{ svc.id }}">
+          <button type="submit" class="btn btn-sm" style="width:100%;{% if svc.is_active %}background:rgba(249,115,22,.1);color:#f97316;border-color:rgba(249,115,22,.3){% else %}background:rgba(34,197,94,.1);color:#22c55e;border-color:rgba(34,197,94,.3){% endif %}">
+            {% if svc.is_active %}🚫 Yashir{% else %}✅ Faollashtir{% endif %}
+          </button>
+        </form>
+        <form method="POST" onsubmit="return confirm('O\'chirilsinmi?')">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="delete">
+          <input type="hidden" name="service_id" value="{{ svc.id }}">
+          <button type="submit" class="btn btn-sm" style="background:rgba(239,68,68,.1);color:#ef4444;border-color:rgba(239,68,68,.3);padding:6px 10px">🗑️</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div style="text-align:center;padding:var(--sp-20);background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-2xl)">
+  <div style="font-size:64px;margin-bottom:var(--sp-4)">🛍️</div>
+  <h2 style="font-size:var(--fs-2xl);font-weight:700;margin-bottom:var(--sp-3)">Hali xizmat yo'q</h2>
+  <p style="color:var(--text-muted);margin-bottom:var(--sp-6)">Birinchi xizmatingizni yarating va buyurtma olishni boshlang!</p>
+  <a href="{% url 'service_create' %}" class="btn btn-primary">➕ Xizmat yaratish</a>
+</div>
+{% endif %}
+{% endblock %}

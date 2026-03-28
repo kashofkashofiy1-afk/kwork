@@ -1,0 +1,238 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>{{ service.title }} — FreelanceHub</title>
+  <link rel="stylesheet" href="{% static 'css/variables.css' %}">
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  <link rel="stylesheet" href="{% static 'css/layout.css' %}">
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<header class="navbar">
+  <div class="navbar-inner">
+    <a href="{% url 'home' %}" class="navbar-logo"><div class="logo-mark">F</div><span class="logo-text">Freelance<span>Hub</span></span></a>
+    <nav class="navbar-nav">
+      <a href="{% url 'services' %}" class="nav-link">← Xizmatlar</a>
+    </nav>
+    <div class="navbar-actions">
+      {% if user.is_authenticated %}
+        {% if user_profile.role == 'client' %}<a href="{% url 'client_dashboard' %}" class="btn btn-ghost btn-sm">Dashboard</a>{% endif %}
+        <a href="{% url 'logout' %}" class="btn btn-ghost btn-sm">Chiqish</a>
+      {% else %}
+        <a href="{% url 'login' %}" class="btn btn-ghost btn-sm">Kirish</a>
+        <a href="{% url 'register' %}" class="btn btn-primary btn-sm">Boshlash</a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+
+<div style="max-width:var(--content-max);margin:0 auto;padding:var(--sp-8)" class="page-fade-in">
+  <div style="display:grid;grid-template-columns:1fr 360px;gap:var(--sp-8);align-items:start">
+
+    <!-- LEFT: Service info -->
+    <div>
+      <!-- Breadcrumb -->
+      <div style="display:flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-xs);color:var(--text-muted);margin-bottom:var(--sp-4)">
+        <a href="{% url 'services' %}" style="color:var(--text-muted);text-decoration:none">Xizmatlar</a>
+        <span>›</span>
+        {% if service.category %}<a href="{% url 'services' %}?cat={{ service.category.slug }}" style="color:var(--text-muted);text-decoration:none">{{ service.category.name }}</a><span>›</span>{% endif %}
+        <span>{{ service.title|truncatechars:40 }}</span>
+      </div>
+
+      <h1 style="font-family:var(--font-display);font-size:var(--fs-3xl);font-weight:800;line-height:1.2;margin-bottom:var(--sp-4)">{{ service.title }}</h1>
+
+      <!-- Freelancer row -->
+      <div style="display:flex;align-items:center;gap:var(--sp-4);margin-bottom:var(--sp-5);padding:var(--sp-4);background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-xl)">
+        {% if service.freelancer.profile.avatar %}
+          <img src="{{ service.freelancer.profile.avatar.url }}" style="width:52px;height:52px;border-radius:50%;object-fit:cover">
+        {% else %}
+          <div class="avatar" style="width:52px;height:52px;font-size:18px">{{ service.freelancer.profile.get_initials }}</div>
+        {% endif %}
+        <div style="flex:1">
+          <div style="font-weight:700;margin-bottom:2px">
+            {{ service.freelancer.get_full_name|default:service.freelancer.username }}
+            {% if service.freelancer.profile.is_verified %}<span style="color:var(--brand-primary);font-size:13px">✓</span>{% endif %}
+          </div>
+          {% if service.freelancer.profile.badge %}
+          <span style="font-size:11px;padding:2px 8px;border-radius:20px;background:rgba(91,91,214,.12);color:var(--brand-primary)">🏆 {{ service.freelancer.profile.badge_label }}</span>
+          {% endif %}
+          {% if service.freelancer.profile.skills %}
+          <div style="font-size:var(--fs-xs);color:var(--text-muted);margin-top:3px">{{ service.freelancer.profile.skills|truncatechars:60 }}</div>
+          {% endif %}
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:var(--fs-xs);color:var(--text-muted)">Reytingi</div>
+          <div style="font-weight:800;color:#f59e0b">★ {{ service.rating_avg }}</div>
+          <div style="font-size:var(--fs-xs);color:var(--text-muted)">({{ service.review_count }} baho)</div>
+        </div>
+      </div>
+
+      <!-- Cover image -->
+      {% if service.cover_image %}
+      <div style="border-radius:var(--r-2xl);overflow:hidden;margin-bottom:var(--sp-6);height:360px">
+        <img src="{{ service.cover_image.url }}" style="width:100%;height:100%;object-fit:cover">
+      </div>
+      {% endif %}
+
+      <!-- Description -->
+      <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-2xl);padding:var(--sp-6);margin-bottom:var(--sp-6)">
+        <h2 style="font-size:var(--fs-xl);font-weight:700;margin-bottom:var(--sp-4)">Xizmat haqida</h2>
+        <div style="color:var(--text-secondary);line-height:1.8;white-space:pre-line">{{ service.description }}</div>
+        {% if service.tags %}
+        <div style="display:flex;gap:var(--sp-2);flex-wrap:wrap;margin-top:var(--sp-5)">
+          {% for tag in service.get_tags_list %}
+          <span style="font-size:11px;padding:3px 10px;border-radius:20px;background:rgba(91,91,214,.1);color:var(--brand-primary)">{{ tag }}</span>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Portfolio -->
+      {% if service.portfolio.exists %}
+      <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-2xl);padding:var(--sp-6);margin-bottom:var(--sp-6)">
+        <h2 style="font-size:var(--fs-xl);font-weight:700;margin-bottom:var(--sp-4)">Portfolio</h2>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-3)">
+          {% for item in service.portfolio.all|slice:":6" %}
+          <div style="border-radius:var(--r-lg);overflow:hidden;height:120px;background:var(--neutral-50)">
+            <img src="{{ item.image.url }}" style="width:100%;height:100%;object-fit:cover">
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Reviews -->
+      <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-2xl);padding:var(--sp-6)">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--sp-5)">
+          <h2 style="font-size:var(--fs-xl);font-weight:700">Baholar <span style="color:var(--text-muted);font-weight:400;font-size:var(--fs-base)">({{ service.review_count }})</span></h2>
+          <div style="display:flex;align-items:center;gap:var(--sp-2)">
+            <span style="color:#f59e0b;font-size:20px">★</span>
+            <span style="font-size:var(--fs-2xl);font-weight:800">{{ service.rating_avg }}</span>
+          </div>
+        </div>
+        {% for review in reviews %}
+        <div style="padding:var(--sp-4) 0;border-bottom:1px solid var(--border)" class="animate-on-scroll">
+          <div style="display:flex;align-items:center;gap:var(--sp-3);margin-bottom:var(--sp-2)">
+            <div class="avatar" style="width:36px;height:36px;font-size:13px">{{ review.reviewer.profile.get_initials }}</div>
+            <div>
+              <div style="font-weight:600;font-size:var(--fs-sm)">{{ review.reviewer.get_full_name|default:review.reviewer.username }}</div>
+              <div style="display:flex;gap:2px">
+                {% for i in review.stars_range %}<span style="color:#f59e0b;font-size:12px">★</span>{% endfor %}
+                {% for i in review.empty_stars_range %}<span style="color:var(--border);font-size:12px">★</span>{% endfor %}
+              </div>
+            </div>
+            <div style="margin-left:auto;font-size:var(--fs-xs);color:var(--text-muted)">{{ review.created_at|date:"d.m.Y" }}</div>
+          </div>
+          <p style="color:var(--text-secondary);font-size:var(--fs-sm);line-height:1.6">{{ review.comment }}</p>
+        </div>
+        {% empty %}
+        <p style="color:var(--text-muted);text-align:center;padding:var(--sp-6)">Hali baho yo'q. Birinchi bo'lib baho qoldiring!</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- RIGHT: Package selector (sticky) -->
+    <div style="position:sticky;top:var(--sp-6)">
+      <!-- Favorite toggle -->
+      {% if user.is_authenticated %}
+      <form method="POST" action="{% url 'toggle_favorite' service.id %}" style="margin-bottom:var(--sp-3)">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{% url 'service_detail' service.id %}">
+        <button type="submit" class="btn" style="width:100%;{% if is_favorited %}background:rgba(239,68,68,.1);color:#ef4444;border-color:rgba(239,68,68,.3);{% else %}background:var(--bg-card);border-color:var(--border);{% endif %}">
+          {% if is_favorited %}❤️ Saqlangan{% else %}🤍 Saqlash{% endif %}
+        </button>
+      </form>
+      {% endif %}
+
+      <!-- Packages -->
+      {% for pkg in packages %}
+      <div id="pkg-{{ pkg.id }}" onclick="selectPkg({{ pkg.id }}, {{ pkg.price }}, '{{ pkg.get_tier_display }}')"
+           style="background:var(--bg-card);border:2px solid {% if forloop.first %}var(--brand-primary){% else %}var(--border){% endif %};border-radius:var(--r-2xl);padding:var(--sp-5);margin-bottom:var(--sp-3);cursor:pointer;transition:all .15s">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--sp-3)">
+          <span style="font-weight:800;font-size:var(--fs-lg)">
+            {% if pkg.tier == 'basic' %}🥉{% elif pkg.tier == 'standard' %}🥈{% else %}🥇{% endif %}
+            {{ pkg.get_tier_display }}
+          </span>
+          <span style="font-family:var(--font-display);font-size:var(--fs-2xl);font-weight:800;color:var(--brand-primary)">${{ pkg.price }}</span>
+        </div>
+        {% if pkg.description %}<p style="font-size:var(--fs-sm);color:var(--text-secondary);margin-bottom:var(--sp-3)">{{ pkg.description }}</p>{% endif %}
+        <div style="display:flex;gap:var(--sp-4);font-size:var(--fs-xs);color:var(--text-muted)">
+          <span>⏱ {{ pkg.delivery_days }} kun</span>
+          <span>🔄 {% if pkg.revisions == 999 %}Cheksiz{% else %}{{ pkg.revisions }}{% endif %} tuzatish</span>
+        </div>
+      </div>
+      {% empty %}
+      <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-2xl);padding:var(--sp-5);margin-bottom:var(--sp-3);text-align:center;color:var(--text-muted)">
+        Narx belgilanmagan
+      </div>
+      {% endfor %}
+
+      <!-- Order button -->
+      {% if user.is_authenticated and user_profile.role == 'client' %}
+        {% if packages %}
+        <a href="{% url 'create_order' service.id %}?pkg={{ packages.first.id }}" id="order-btn"
+           class="btn btn-primary" style="width:100%;padding:var(--sp-4);font-size:var(--fs-base);text-align:center;display:block;text-decoration:none">
+          Buyurtma berish — $<span id="price-display">{{ packages.first.price }}</span>
+        </a>
+        {% endif %}
+      {% elif not user.is_authenticated %}
+        <a href="{% url 'login' %}?next={% url 'service_detail' service.id %}" class="btn btn-primary" style="width:100%;padding:var(--sp-4);text-align:center;display:block;text-decoration:none">
+          Kirish va buyurtma berish
+        </a>
+      {% endif %}
+
+      <!-- Stats -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3);margin-top:var(--sp-4)">
+        <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-xl);padding:var(--sp-4);text-align:center">
+          <div style="font-weight:800;font-size:var(--fs-xl)">{{ service.views_count }}</div>
+          <div style="font-size:var(--fs-xs);color:var(--text-muted)">Ko'rishlar</div>
+        </div>
+        <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-xl);padding:var(--sp-4);text-align:center">
+          <div style="font-weight:800;font-size:var(--fs-xl)">{{ service.orders.count }}</div>
+          <div style="font-size:var(--fs-xs);color:var(--text-muted)">Buyurtmalar</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Related services -->
+  {% if related %}
+  <div style="margin-top:var(--sp-12)">
+    <h2 style="font-size:var(--fs-2xl);font-weight:700;margin-bottom:var(--sp-6)">O'xshash xizmatlar</h2>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-5)">
+      {% for svc in related %}
+      <a href="{% url 'service_detail' svc.id %}" style="text-decoration:none;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-2xl);overflow:hidden;display:block;transition:all .15s"
+         onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''">
+        <div style="height:100px;background:linear-gradient(135deg,#1a1a35,#0d0d20);display:flex;align-items:center;justify-content:center;font-size:36px">
+          {% if svc.cover_image %}<img src="{{ svc.cover_image.url }}" style="width:100%;height:100%;object-fit:cover">{% else %}{{ svc.category.icon|default:"💼" }}{% endif %}
+        </div>
+        <div style="padding:var(--sp-3)">
+          <div style="font-size:var(--fs-sm);font-weight:600;line-height:1.3">{{ svc.title|truncatechars:50 }}</div>
+          <div style="font-weight:700;color:var(--brand-primary);margin-top:var(--sp-2)">${{ svc.starting_price }}</div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<script src="{% static 'js/main.js' %}"></script>
+<script>
+const pkgLinks = {};
+{% for pkg in packages %}pkgLinks[{{ pkg.id }}] = { price: {{ pkg.price }}, id: {{ pkg.id }} };{% endfor %}
+
+function selectPkg(id, price, name){
+  document.querySelectorAll('[id^="pkg-"]').forEach(el => el.style.borderColor = 'var(--border)');
+  document.getElementById('pkg-'+id).style.borderColor = 'var(--brand-primary)';
+  document.getElementById('price-display').textContent = price;
+  const btn = document.getElementById('order-btn');
+  if(btn) btn.href = btn.href.replace(/\?pkg=\d+/, '?pkg='+id);
+}
+</script>
+</body>
+</html>

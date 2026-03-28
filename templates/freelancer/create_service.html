@@ -1,0 +1,142 @@
+{% extends 'freelancer/base.html' %}
+{% load static %}
+{% block title %}Xizmat yaratish{% endblock %}
+{% block page_title %}Yangi xizmat yaratish{% endblock %}
+
+{% block content %}
+<div style="max-width:780px;margin:0 auto">
+  <form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <!-- Basic info -->
+    <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-2xl);padding:var(--sp-7);margin-bottom:var(--sp-5)">
+      <h2 style="font-size:var(--fs-xl);font-weight:700;margin-bottom:var(--sp-6)">📝 Asosiy ma'lumotlar</h2>
+      <div style="margin-bottom:var(--sp-5)">
+        <label class="label">Xizmat sarlavhasi *</label>
+        <input type="text" name="title" class="input" placeholder="Masalan: Professional Django veb-sayt yarataman" required>
+      </div>
+      <div style="margin-bottom:var(--sp-5)">
+        <label class="label">Kategoriya</label>
+        <select name="category" class="input">
+          <option value="">Kategoriya tanlang</option>
+          {% for cat in categories %}
+          <option value="{{ cat.id }}">{{ cat.icon }} {{ cat.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div style="margin-bottom:var(--sp-5)">
+        <label class="label">Tavsif *</label>
+        <textarea name="description" class="input" rows="7" placeholder="Xizmatni batafsil tavsiflang: nima qilasiz, qanday usulda, qanday natija berasiz..." required style="resize:vertical"></textarea>
+      </div>
+      <div style="margin-bottom:var(--sp-5)">
+        <label class="label">Teglar (vergul bilan)</label>
+        <input type="text" name="tags" class="input" placeholder="django, python, api, rest, postgresql">
+      </div>
+      <div>
+        <label class="label">Cover rasm</label>
+        <input type="file" name="cover_image" class="input" accept="image/*">
+        <div style="font-size:var(--fs-xs);color:var(--text-muted);margin-top:var(--sp-1)">JPG, PNG, WebP · Tavsiya: 1200×630px</div>
+      </div>
+    </div>
+
+    <!-- Packages -->
+    <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-2xl);padding:var(--sp-7);margin-bottom:var(--sp-5)">
+      <h2 style="font-size:var(--fs-xl);font-weight:700;margin-bottom:var(--sp-2)">💰 Narx paketlari</h2>
+      <p style="font-size:var(--fs-sm);color:var(--text-muted);margin-bottom:var(--sp-6)">Kamida 1 ta paket to'ldiring. Narxsiz paketlar saqlanmaydi.</p>
+
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-5)">
+
+  <div style="background:rgba(156,163,175,.08);border:1px solid var(--border);border-radius:var(--r-xl);padding:var(--sp-5)">
+    <div style="font-size:24px;margin-bottom:var(--sp-2)">🥉</div>
+    <div style="font-weight:700;margin-bottom:var(--sp-4)">Basic</div>
+    <div style="display:flex;flex-direction:column;gap:var(--sp-3)">
+      <div>
+        <label class="label" style="font-size:10px">Sarlavha</label>
+        <input type="text" name="basic_title" class="input" value="Basic" style="font-size:var(--fs-sm)">
+      </div>
+      <div>
+        <label class="label" style="font-size:10px">Narx ($) *</label>
+        <input type="number" name="basic_price" class="input" placeholder="50" min="1" style="font-size:var(--fs-sm)">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2)">
+        <div>
+          <label class="label" style="font-size:10px">Kun</label>
+          <input type="number" name="basic_days" class="input" value="7" min="1" style="font-size:var(--fs-sm)">
+        </div>
+        <div>
+          <label class="label" style="font-size:10px">Tuzatish</label>
+          <input type="number" name="basic_revisions" class="input" value="1" min="0" style="font-size:var(--fs-sm)">
+        </div>
+      </div>
+      <div>
+        <label class="label" style="font-size:10px">Tavsif</label>
+        <textarea name="basic_desc" class="input" rows="2" style="font-size:var(--fs-sm);resize:none" placeholder="Nima kiradi..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div style="background:rgba(59,130,246,.06);border:1px solid rgba(59,130,246,.2);border-radius:var(--r-xl);padding:var(--sp-5)">
+    <div style="font-size:24px;margin-bottom:var(--sp-2)">🥈</div>
+    <div style="font-weight:700;margin-bottom:var(--sp-4)">Standard</div>
+    <div style="display:flex;flex-direction:column;gap:var(--sp-3)">
+      <div>
+        <label class="label" style="font-size:10px">Sarlavha</label>
+        <input type="text" name="standard_title" class="input" value="Standard" style="font-size:var(--fs-sm)">
+      </div>
+      <div>
+        <label class="label" style="font-size:10px">Narx ($)</label>
+        <input type="number" name="standard_price" class="input" placeholder="150" min="1" style="font-size:var(--fs-sm)">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2)">
+        <div>
+          <label class="label" style="font-size:10px">Kun</label>
+          <input type="number" name="standard_days" class="input" value="14" min="1" style="font-size:var(--fs-sm)">
+        </div>
+        <div>
+          <label class="label" style="font-size:10px">Tuzatish</label>
+          <input type="number" name="standard_revisions" class="input" value="3" min="0" style="font-size:var(--fs-sm)">
+        </div>
+      </div>
+      <div>
+        <label class="label" style="font-size:10px">Tavsif</label>
+        <textarea name="standard_desc" class="input" rows="2" style="font-size:var(--fs-sm);resize:none" placeholder="Nima kiradi..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div style="background:rgba(234,179,8,.06);border:1px solid rgba(234,179,8,.2);border-radius:var(--r-xl);padding:var(--sp-5)">
+    <div style="font-size:24px;margin-bottom:var(--sp-2)">🥇</div>
+    <div style="font-weight:700;margin-bottom:var(--sp-4)">Premium</div>
+    <div style="display:flex;flex-direction:column;gap:var(--sp-3)">
+      <div>
+        <label class="label" style="font-size:10px">Sarlavha</label>
+        <input type="text" name="premium_title" class="input" value="Premium" style="font-size:var(--fs-sm)">
+      </div>
+      <div>
+        <label class="label" style="font-size:10px">Narx ($)</label>
+        <input type="number" name="premium_price" class="input" placeholder="350" min="1" style="font-size:var(--fs-sm)">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2)">
+        <div>
+          <label class="label" style="font-size:10px">Kun</label>
+          <input type="number" name="premium_days" class="input" value="7" min="1" style="font-size:var(--fs-sm)">
+        </div>
+        <div>
+          <label class="label" style="font-size:10px">Tuzatish</label>
+          <input type="number" name="premium_revisions" class="input" value="999" min="0" style="font-size:var(--fs-sm)">
+        </div>
+      </div>
+      <div>
+        <label class="label" style="font-size:10px">Tavsif</label>
+        <textarea name="premium_desc" class="input" rows="2" style="font-size:var(--fs-sm);resize:none" placeholder="Nima kiradi..."></textarea>
+      </div>
+    </div>
+  </div>
+</div>
+    <div style="display:flex;gap:var(--sp-4)">
+      <a href="{% url 'freelancer_services' %}" class="btn btn-ghost" style="flex:1;text-align:center">Bekor qilish</a>
+      <button type="submit" class="btn btn-primary" style="flex:3;padding:var(--sp-4);font-size:var(--fs-base)">🚀 Xizmatni nashr etish</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

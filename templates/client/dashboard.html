@@ -1,0 +1,138 @@
+{% extends 'client/base.html' %}
+{% load static %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Mening Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- Welcome Banner -->
+<div style="background:linear-gradient(135deg,var(--brand-primary),#4040b8);border-radius:var(--r-2xl);padding:var(--sp-7) var(--sp-8);margin-bottom:var(--sp-8);display:flex;align-items:center;justify-content:space-between;position:relative;overflow:hidden">
+  <div style="position:absolute;right:-40px;top:-40px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.08)"></div>
+  <div style="position:relative;z-index:1">
+    <div style="font-size:var(--fs-xs);color:rgba(255,255,255,.7);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:var(--sp-1)">Xush kelibsiz</div>
+    <div style="font-family:var(--font-display);font-size:var(--fs-2xl);font-weight:800;color:#fff;margin-bottom:var(--sp-2)">Salom, {{ user.first_name|default:user.username }} 👋</div>
+    <div style="color:rgba(255,255,255,.75);font-size:var(--fs-sm)">
+      <strong style="color:#fff">{{ active_orders|length }}</strong> faol buyurtma ·
+      <strong style="color:#fff">{{ saved_count }}</strong> saqlangan xizmat
+    </div>
+  </div>
+  <a href="{% url 'services' %}" class="btn btn-xl" style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.3);position:relative;z-index:1">
+    🔍 Xizmat toping
+  </a>
+</div>
+
+<!-- Stats Row -->
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-4);margin-bottom:var(--sp-8)" class="stagger">
+  <div class="stat-card">
+    <div class="stat-icon blue">📦</div>
+    <div class="stat-value">{{ active_orders|length }}</div>
+    <div class="stat-label">Faol buyurtmalar</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon green">✅</div>
+    <div class="stat-value">{{ completed_orders }}</div>
+    <div class="stat-label">Tugallangan</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon purple">💰</div>
+    <div class="stat-value">${{ total_spent|floatformat:0 }}</div>
+    <div class="stat-label">Jami sarflangan</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon orange">📋</div>
+    <div class="stat-value">{{ open_briefs }}</div>
+    <div class="stat-label">Ochiq loyihalar</div>
+  </div>
+</div>
+
+<!-- Active Orders + Custom Offers -->
+<div style="display:grid;grid-template-columns:2fr 1fr;gap:var(--sp-6);margin-bottom:var(--sp-8)">
+
+  <!-- Active Orders -->
+  <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-2xl);overflow:hidden">
+    <div style="padding:var(--sp-5) var(--sp-6);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+      <div style="font-size:var(--fs-lg);font-weight:700">Faol buyurtmalar</div>
+      <a href="{% url 'client_orders' %}" class="btn btn-ghost btn-sm">Barchasi →</a>
+    </div>
+    {% for order in active_orders %}
+    <div style="padding:var(--sp-4) var(--sp-6);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:var(--sp-4)" class="animate-on-scroll">
+      <div style="width:44px;height:44px;border-radius:var(--r-lg);background:var(--neutral-50);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">
+        {{ order.service.category.icon|default:"💼" }}
+      </div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:var(--fs-sm);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ order.service.title }}</div>
+        <div style="font-size:11px;color:var(--text-muted)">{{ order.freelancer.get_full_name|default:order.freelancer.username }} · {{ order.created_at|date:"d.m.Y" }}</div>
+      </div>
+      <div style="text-align:right;flex-shrink:0">
+        <div style="font-weight:700;font-size:var(--fs-sm)">${{ order.amount }}</div>
+        <span style="font-size:10px;padding:2px 8px;border-radius:20px;
+          {% if order.status == 'active' %}background:rgba(59,130,246,.12);color:#3b82f6;
+          {% elif order.status == 'pending' %}background:rgba(234,179,8,.12);color:#ca8a04;
+          {% else %}background:rgba(168,85,247,.12);color:#a855f7;{% endif %}">
+          {{ order.get_status_display }}
+        </span>
+      </div>
+    </div>
+    {% empty %}
+<div style="text-align:center;padding:var(--sp-20);background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-2xl)">
+  <div style="font-size:64px;margin-bottom:var(--sp-4)">📦</div>
+  <h2 style="font-size:var(--fs-2xl);font-weight:700;margin-bottom:var(--sp-3)">Hali buyurtma yo'q</h2>
+  <p style="color:var(--text-muted);margin-bottom:var(--sp-6)">Xizmat qo'shing va birinchi buyurtmangizni kuting!</p>
+<a href="{% url 'service_create' %}" class="btn btn-primary">➕ Xizmat yaratish</a>
+</div>
+{% endfor %} `
+  </div>
+
+  <!-- Custom Offers -->
+  <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-2xl);overflow:hidden">
+    <div style="padding:var(--sp-5) var(--sp-6);border-bottom:1px solid var(--border)">
+      <div style="font-size:var(--fs-lg);font-weight:700">Takliflar</div>
+      <div style="font-size:var(--fs-xs);color:var(--text-muted)">Freelancerlardan kelgan</div>
+    </div>
+    {% for offer in offers %}
+    <div style="padding:var(--sp-4) var(--sp-5);border-bottom:1px solid var(--border)">
+      <div style="display:flex;align-items:center;gap:var(--sp-2);margin-bottom:var(--sp-2)">
+        <div class="avatar" style="width:28px;height:28px;font-size:11px">{{ offer.freelancer.profile.get_initials }}</div>
+        <span style="font-size:var(--fs-sm);font-weight:600">{{ offer.freelancer.get_full_name|default:offer.freelancer.username }}</span>
+      </div>
+      <div style="font-size:var(--fs-sm);margin-bottom:var(--sp-2)">{{ offer.title|truncatechars:50 }}</div>
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-weight:700;color:var(--brand-primary)">${{ offer.price }}</span>
+        <span style="font-size:11px;color:var(--text-muted)">{{ offer.delivery_days }} kun</span>
+      </div>
+    </div>
+    {% empty %}
+    <div style="padding:var(--sp-6);text-align:center;color:var(--text-muted);font-size:var(--fs-sm)">
+      Hali taklif yo'q
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-2xl);padding:var(--sp-6)">
+  <div style="font-size:var(--fs-lg);font-weight:700;margin-bottom:var(--sp-5)">Tezkor harakatlar</div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-4)">
+    <a href="{% url 'services' %}" style="text-decoration:none;background:var(--neutral-50);border:1px solid var(--border);border-radius:var(--r-xl);padding:var(--sp-5);text-align:center;transition:all .15s"
+       onmouseover="this.style.borderColor='var(--brand-primary)'" onmouseout="this.style.borderColor='var(--border)'">
+      <div style="font-size:32px;margin-bottom:var(--sp-2)">🔍</div>
+      <div style="font-size:var(--fs-sm);font-weight:600">Xizmat toping</div>
+    </a>
+    <a href="{% url 'create_brief' %}" style="text-decoration:none;background:var(--neutral-50);border:1px solid var(--border);border-radius:var(--r-xl);padding:var(--sp-5);text-align:center;transition:all .15s"
+       onmouseover="this.style.borderColor='var(--brand-primary)'" onmouseout="this.style.borderColor='var(--border)'">
+      <div style="font-size:32px;margin-bottom:var(--sp-2)">📋</div>
+      <div style="font-size:var(--fs-sm);font-weight:600">Loyiha e'lon</div>
+    </a>
+    <a href="{% url 'client_wallet' %}" style="text-decoration:none;background:var(--neutral-50);border:1px solid var(--border);border-radius:var(--r-xl);padding:var(--sp-5);text-align:center;transition:all .15s"
+       onmouseover="this.style.borderColor='var(--brand-primary)'" onmouseout="this.style.borderColor='var(--border)'">
+      <div style="font-size:32px;margin-bottom:var(--sp-2)">💰</div>
+      <div style="font-size:var(--fs-sm);font-weight:600">Hamyon</div>
+    </a>
+    <a href="{% url 'client_favorites' %}" style="text-decoration:none;background:var(--neutral-50);border:1px solid var(--border);border-radius:var(--r-xl);padding:var(--sp-5);text-align:center;transition:all .15s"
+       onmouseover="this.style.borderColor='var(--brand-primary)'" onmouseout="this.style.borderColor='var(--border)'">
+      <div style="font-size:32px;margin-bottom:var(--sp-2)">❤️</div>
+      <div style="font-size:var(--fs-sm);font-weight:600">Saqlangan</div>
+    </a>
+  </div>
+</div>
+{% endblock %}

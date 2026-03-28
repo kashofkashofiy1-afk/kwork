@@ -1,0 +1,36 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>{{ panel }} Dashboard — Tez kunda</title>
+  <link rel="stylesheet" href="{% static 'css/variables.css' %}">
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  <link rel="stylesheet" href="{% static 'css/layout.css' %}">
+</head>
+<body style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--neutral-50)">
+  <div style="text-align:center;max-width:480px;padding:var(--sp-8)">
+    <div style="font-size:72px;margin-bottom:var(--sp-6)">🚀</div>
+    <h1 style="font-family:var(--font-display);font-size:var(--fs-4xl);font-weight:800;margin-bottom:var(--sp-4)">
+      {{ panel }} Panel
+    </h1>
+    <p style="color:var(--text-secondary);font-size:var(--fs-lg);margin-bottom:var(--sp-3)">
+      Bu qism <strong>{{ next_zip }}</strong> da yetkaziladi.
+    </p>
+    <p style="color:var(--text-muted);font-size:var(--fs-sm);margin-bottom:var(--sp-8)">
+      Hozircha admin panelni ko'rishingiz yoki asosiy sahifaga qaytishingiz mumkin.
+    </p>
+    <div style="display:flex;gap:var(--sp-4);justify-content:center;flex-wrap:wrap">
+      <a href="{% url 'home' %}" class="btn btn-primary">🏠 Bosh sahifa</a>
+      {% if user.is_authenticated %}
+        {% if user_profile and user_profile.role == 'admin' %}
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-ghost">⚙️ Admin Panel</a>
+        {% endif %}
+        <a href="{% url 'logout' %}" class="btn btn-ghost">🚪 Chiqish</a>
+      {% else %}
+        <a href="{% url 'login' %}" class="btn btn-ghost">Kirish</a>
+      {% endif %}
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,89 @@
+{% extends 'freelancer/base.html' %}
+{% block title %}Buyurtmalar{% endblock %}
+{% block page_title %}Buyurtmalar{% endblock %}
+
+{% block content %}
+<div style="display:flex;gap:var(--sp-3);margin-bottom:var(--sp-6);flex-wrap:wrap">
+  <a href="{% url 'freelancer_orders' %}" class="chip {% if not status_filter %}active{% endif %}">Hammasi</a>
+  {% for s_key, s_label in status_choices %}
+  <a href="{% url 'freelancer_orders' %}?status={{ s_key }}" class="chip {% if status_filter == s_key %}active{% endif %}">
+    {{ s_label }} ({{ counts|default_if_none:0 }})
+  </a>
+  {% endfor %}
+</div>
+
+{% if orders %}
+<div style="display:flex;flex-direction:column;gap:var(--sp-4)">
+  {% for order in orders %}
+  <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-2xl);padding:var(--sp-6)" class="animate-on-scroll">
+    <div style="display:grid;grid-template-columns:1fr auto;gap:var(--sp-6);align-items:start">
+      <div style="display:flex;gap:var(--sp-4)">
+        <div style="width:52px;height:52px;border-radius:var(--r-xl);background:var(--neutral-50);display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0">
+          {{ order.service.category.icon|default:"💼" }}
+        </div>
+        <div>
+          <div style="font-weight:700;font-size:var(--fs-base);margin-bottom:var(--sp-1)">{{ order.service.title }}</div>
+          <div style="font-size:var(--fs-xs);color:var(--text-muted);margin-bottom:var(--sp-2)">
+            {{ order.order_number }} · Client: <strong>{{ order.client.get_full_name|default:order.client.username }}</strong>
+            {% if order.package %} · {{ order.package.get_tier_display }}{% endif %}
+          </div>
+          <div style="display:flex;gap:var(--sp-3);flex-wrap:wrap">
+            <span style="font-size:11px;padding:3px 10px;border-radius:20px;font-weight:600;
+              {% if order.status == 'pending' %}background:rgba(234,179,8,.12);color:#ca8a04;
+              {% elif order.status == 'active' %}background:rgba(59,130,246,.12);color:#3b82f6;
+              {% elif order.status == 'revision' %}background:rgba(168,85,247,.12);color:#a855f7;
+              {% elif order.status == 'completed' %}background:rgba(34,197,94,.12);color:#22c55e;
+              {% elif order.status == 'disputed' %}background:rgba(249,115,22,.12);color:#f97316;
+              {% else %}background:rgba(239,68,68,.12);color:#ef4444;{% endif %}">
+              {{ order.get_status_display }}
+            </span>
+            <span style="font-size:var(--fs-xs);color:var(--text-muted)">📅 {{ order.created_at|date:"d.m.Y" }}</span>
+            {% if order.delivery_date %}<span style="font-size:var(--fs-xs);color:var(--text-muted)">⏱ {{ order.delivery_date|date:"d.m.Y" }}</span>{% endif %}
+          </div>
+          {% if order.requirements %}
+          <div style="margin-top:var(--sp-3);font-size:var(--fs-xs);color:var(--text-muted);background:var(--neutral-50);border-radius:var(--r-lg);padding:var(--sp-2) var(--sp-3)">
+            📝 {{ order.requirements|truncatechars:100 }}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div style="text-align:right">
+        <div style="font-family:var(--font-display);font-size:var(--fs-2xl);font-weight:800;color:var(--brand-primary)">${{ order.amount }}</div>
+        <div style="font-size:var(--fs-xs);color:var(--text-muted);margin-bottom:var(--sp-4)">Paket narxi</div>
+        <div style="display:flex;flex-direction:column;gap:var(--sp-2)">
+          {% if order.status == 'pending' %}
+          <form method="POST">
+            {% csrf_token %}<input type="hidden" name="action" value="accept"><input type="hidden" name="order_id" value="{{ order.id }}">
+            <button type="submit" class="btn btn-sm" style="width:100%;background:rgba(34,197,94,.12);color:#22c55e;border-color:rgba(34,197,94,.3)">✅ Qabul qilish</button>
+          </form>
+          <form method="POST" onsubmit="return confirm('Rad etilsinmi?')">
+            {% csrf_token %}<input type="hidden" name="action" value="decline"><input type="hidden" name="order_id" value="{{ order.id }}">
+            <button type="submit" class="btn btn-sm" style="width:100%;background:rgba(239,68,68,.1);color:#ef4444;border-color:rgba(239,68,68,.3)">❌ Rad etish</button>
+          </form>
+          {% elif order.status == 'active' %}
+          <form method="POST">
+            {% csrf_token %}<input type="hidden" name="action" value="deliver"><input type="hidden" name="order_id" value="{{ order.id }}">
+            <button type="submit" class="btn btn-primary btn-sm" style="width:100%">📤 Topshirish</button>
+          </form>
+          <a href="{% url 'chat' %}?u={{ order.client.id }}" class="btn btn-ghost btn-sm" style="width:100%;text-align:center">💬 Xabar</a>
+          {% elif order.status == 'revision' %}
+          <div style="font-size:11px;color:#a855f7;text-align:center;padding:var(--sp-2)">🔄 Client ko'rib chiqmoqda</div>
+          <a href="{% url 'chat' %}?u={{ order.client.id }}" class="btn btn-ghost btn-sm" style="width:100%;text-align:center">💬 Xabar</a>
+          {% elif order.status == 'completed' %}
+          <div style="font-size:11px;color:#22c55e;text-align:center">✅ Tugallangan</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div style="padding:var(--sp-10);text-align:center;color:var(--text-muted)">
+  <div style="font-size:40px;margin-bottom:var(--sp-3)">📦</div>
+  <div style="font-size:var(--fs-sm);margin-bottom:var(--sp-4)">Faol buyurtma yo'q</div>
+<a href="{% url 'services' %}" class="btn btn-primary btn-sm">Xizmat toping</a>
+</div>
+
+{% endif %}  {% endblock %}

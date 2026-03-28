@@ -1,0 +1,169 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Xizmatlar — FreelanceHub</title>
+  <link rel="stylesheet" href="{% static 'css/variables.css' %}">
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  <link rel="stylesheet" href="{% static 'css/layout.css' %}">
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<header class="navbar">
+  <div class="navbar-inner">
+    <a href="{% url 'home' %}" class="navbar-logo"><div class="logo-mark">F</div><span class="logo-text">Freelance<span>Hub</span></span></a>
+    <nav class="navbar-nav">
+      <a href="{% url 'services' %}" class="nav-link active">Xizmatlar</a>
+      <a href="{% url 'home' %}#how-it-works" class="nav-link">Qanday ishlaydi</a>
+    </nav>
+    <div class="navbar-search">
+      <span>🔍</span>
+      <input type="text" id="nav-q" placeholder="Xizmat qidiring…" value="{{ query }}"
+             onkeydown="if(event.key==='Enter')location.href='{% url 'services' %}?q='+encodeURIComponent(this.value)">
+    </div>
+    <div class="navbar-actions">
+      {% if user.is_authenticated %}
+        {% if user_profile.role == 'client' %}<a href="{% url 'client_dashboard' %}" class="btn btn-primary btn-sm">Dashboard</a>
+        {% elif user_profile.role == 'freelancer' %}<a href="{% url 'freelancer_dashboard' %}" class="btn btn-primary btn-sm">Dashboard</a>
+        {% else %}<a href="{% url 'admin_dashboard' %}" class="btn btn-primary btn-sm">Admin</a>{% endif %}
+        <a href="{% url 'logout' %}" class="btn btn-ghost btn-sm">Chiqish</a>
+      {% else %}
+        <a href="{% url 'login' %}" class="btn btn-ghost btn-sm">Kirish</a>
+        <a href="{% url 'register' %}" class="btn btn-primary btn-sm">Boshlash</a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+
+<div style="max-width:var(--content-max);margin:0 auto;padding:var(--sp-8)" class="page-fade-in">
+
+  <!-- Hero search -->
+  <div style="background:linear-gradient(135deg,#0d0d1a,#1a1a35);border-radius:var(--r-3xl);padding:var(--sp-10) var(--sp-10);margin-bottom:var(--sp-8);text-align:center;position:relative;overflow:hidden">
+    <div style="position:absolute;inset:0;background:radial-gradient(ellipse 60% 60% at 50% 0%,rgba(91,91,214,.3),transparent);pointer-events:none"></div>
+    <h1 style="font-family:var(--font-display);font-size:var(--fs-4xl);font-weight:800;color:#fff;margin-bottom:var(--sp-3);position:relative">Mukammal freelancer toping</h1>
+    <p style="color:#8080b0;font-size:var(--fs-lg);margin-bottom:var(--sp-7);position:relative">50,000+ xizmat barcha kategoriyalarda</p>
+    <div style="max-width:560px;margin:0 auto;display:flex;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:var(--r-2xl);padding:var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-5);gap:var(--sp-3);align-items:center;position:relative">
+      <span style="font-size:20px">🔍</span>
+      <input id="hero-q" type="text" placeholder="Qanday xizmat kerak?" value="{{ query }}"
+             style="flex:1;border:none;outline:none;background:none;color:#fff;font-size:var(--fs-base);font-family:var(--font-body)"
+             onkeydown="if(event.key==='Enter')location.href='{% url 'services' %}?q='+encodeURIComponent(this.value)">
+      <button class="btn btn-primary" onclick="location.href='{% url 'services' %}?q='+document.getElementById('hero-q').value">Qidirish</button>
+    </div>
+  </div>
+
+  <!-- Category chips -->
+  <div style="display:flex;gap:var(--sp-2);flex-wrap:wrap;margin-bottom:var(--sp-5)">
+    <a href="{% url 'services' %}{% if query %}?q={{ query }}{% endif %}" class="chip {% if not cat_slug %}active{% endif %}">🔥 Hammasi</a>
+    {% for cat in categories %}
+    <a href="{% url 'services' %}?cat={{ cat.slug }}{% if query %}&q={{ query }}{% endif %}"
+       class="chip {% if cat_slug == cat.slug %}active{% endif %}">
+      {{ cat.icon }} {{ cat.name }}
+    </a>
+    {% endfor %}
+  </div>
+
+  <!-- Filter bar -->
+  <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-xl);padding:var(--sp-4) var(--sp-5);margin-bottom:var(--sp-6);display:flex;align-items:center;gap:var(--sp-5);flex-wrap:wrap">
+    <form method="GET" style="display:flex;align-items:center;gap:var(--sp-4);flex-wrap:wrap">
+      {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+      {% if cat_slug %}<input type="hidden" name="cat" value="{{ cat_slug }}">{% endif %}
+      <div style="display:flex;align-items:center;gap:var(--sp-2)">
+        <span style="font-size:var(--fs-sm);color:var(--text-muted)">Saralash:</span>
+        <select name="sort" class="input" style="width:auto" onchange="this.form.submit()">
+          <option value="popular"  {% if sort == 'popular' %}selected{% endif %}>Ko'p ko'rilgan</option>
+          <option value="newest"   {% if sort == 'newest' %}selected{% endif %}>Yangi</option>
+          <option value="price_lo" {% if sort == 'price_lo' %}selected{% endif %}>Arzon → Qimmat</option>
+          <option value="price_hi" {% if sort == 'price_hi' %}selected{% endif %}>Qimmat → Arzon</option>
+        </select>
+      </div>
+      <div style="display:flex;align-items:center;gap:var(--sp-2)">
+        <span style="font-size:var(--fs-sm);color:var(--text-muted)">Narx:</span>
+        <input type="number" name="min" placeholder="Min" class="input" style="width:80px" value="{{ request.GET.min }}">
+        <span style="color:var(--text-muted)">—</span>
+        <input type="number" name="max" placeholder="Max" class="input" style="width:80px" value="{{ request.GET.max }}">
+        <button type="submit" class="btn btn-sm">Filter</button>
+      </div>
+    </form>
+    <div style="margin-left:auto;font-size:var(--fs-sm);color:var(--text-muted)">{{ services|length }} ta natija</div>
+  </div>
+
+  <!-- Services Grid -->
+  {% if services %}
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-5)" class="stagger">
+    {% for svc in services %}
+    <div class="animate-on-scroll" style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-2xl);overflow:hidden;transition:all .18s"
+         onmouseover="this.style.transform='translateY(-3px)';this.style.boxShadow='var(--shadow-lg)'"
+         onmouseout="this.style.transform='';this.style.boxShadow=''">
+
+      <!-- Cover -->
+      <div style="height:160px;background:linear-gradient(135deg,#1a1a35,#0d0d20);display:flex;align-items:center;justify-content:center;font-size:52px;position:relative;overflow:hidden">
+        {% if svc.cover_image %}
+          <img src="{{ svc.cover_image.url }}" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0">
+        {% else %}
+          {{ svc.category.icon|default:"💼" }}
+        {% endif %}
+        <!-- Favorite button -->
+        {% if user.is_authenticated %}
+        <form method="POST" action="{% url 'toggle_favorite' svc.id %}" style="position:absolute;top:10px;right:10px">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{% url 'services' %}{% if query %}?q={{ query }}{% endif %}">
+          <button type="submit" style="background:rgba(0,0,0,.5);border:none;border-radius:50%;width:34px;height:34px;cursor:pointer;font-size:16px;backdrop-filter:blur(4px)">
+            {% if svc in user.favorites.all %}❤️{% else %}🤍{% endif %}
+          </button>
+        </form>
+        {% endif %}
+      </div>
+
+      <div style="padding:var(--sp-4)">
+        <!-- Freelancer -->
+        <div style="display:flex;align-items:center;gap:var(--sp-2);margin-bottom:var(--sp-3)">
+          <div class="avatar" style="width:26px;height:26px;font-size:10px">
+            {% if svc.freelancer.profile %}{{ svc.freelancer.profile.get_initials }}{% endif %}
+          </div>
+          <span style="font-size:var(--fs-xs);color:var(--text-secondary)">{{ svc.freelancer.get_full_name|default:svc.freelancer.username }}</span>
+          {% if svc.freelancer.profile.is_verified %}<span style="font-size:10px;color:var(--brand-primary)">✓</span>{% endif %}
+        </div>
+
+        <a href="{% url 'service_detail' svc.id %}" style="text-decoration:none;color:inherit">
+          <div style="font-size:var(--fs-sm);font-weight:600;line-height:1.4;margin-bottom:var(--sp-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">
+            {{ svc.title }}
+          </div>
+        </a>
+
+        <!-- Rating -->
+        {% with rating=svc.rating_avg count=svc.review_count %}
+        <div style="display:flex;align-items:center;gap:4px;margin-bottom:var(--sp-3)">
+          <span style="color:#f59e0b;font-size:12px">★</span>
+          <span style="font-size:var(--fs-xs);font-weight:700">{% if rating %}{{ rating }}{% else %}Yangi{% endif %}</span>
+          {% if count %}<span style="font-size:var(--fs-xs);color:var(--text-muted)">({{ count }})</span>{% endif %}
+        </div>
+        {% endwith %}
+
+        <div style="display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);padding-top:var(--sp-3)">
+          <div>
+            <div style="font-size:10px;color:var(--text-muted)">Boshlang'ich</div>
+            <div style="font-weight:800;color:var(--brand-primary)">${{ svc.starting_price }}</div>
+          </div>
+          <a href="{% url 'service_detail' svc.id %}" class="btn btn-primary btn-sm">Ko'rish</a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <div style="text-align:center;padding:var(--sp-20);color:var(--text-muted)">
+    <div style="font-size:64px;margin-bottom:var(--sp-4)">🔍</div>
+    <h2 style="font-size:var(--fs-2xl);font-weight:700;margin-bottom:var(--sp-3)">Natija topilmadi</h2>
+    <p style="margin-bottom:var(--sp-6)">Boshqa kalit so'z yoki kategoriya bilan qidiring</p>
+    <a href="{% url 'services' %}" class="btn btn-primary">Hammasini ko'rish</a>
+  </div>
+  {% endif %}
+</div>
+
+<script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>

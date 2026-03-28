@@ -1,0 +1,120 @@
+{% extends 'client/base.html' %}
+{% load static %}
+{% block title %}Buyurtmalarim{% endblock %}
+{% block page_title %}Buyurtmalarim{% endblock %}
+
+{% block content %}
+
+<!-- Status chips -->
+<div style="display:flex;gap:var(--sp-3);margin-bottom:var(--sp-5);flex-wrap:wrap">
+  <a href="{% url 'client_orders' %}" class="chip {% if not status_filter %}active{% endif %}">Hammasi</a>
+  {% for s_key, s_label in status_choices %}
+  <a href="{% url 'client_orders' %}?status={{ s_key }}" class="chip {% if status_filter == s_key %}active{% endif %}">
+    {{ s_label }} {% if counts|default_if_none:0 %}({{ counts|dictsort:s_key }}){% endif %}
+  </a>
+  {% endfor %}
+</div>
+
+{% if orders %}
+<div style="display:flex;flex-direction:column;gap:var(--sp-4)">
+  {% for order in orders %}
+  <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-2xl);padding:var(--sp-6)" class="animate-on-scroll">
+    <div style="display:grid;grid-template-columns:1fr auto;gap:var(--sp-4);align-items:start">
+
+      <div style="display:flex;gap:var(--sp-4)">
+        <div style="width:56px;height:56px;border-radius:var(--r-xl);background:var(--neutral-50);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0">
+          {{ order.service.category.icon|default:"💼" }}
+        </div>
+        <div>
+          <div style="font-weight:700;font-size:var(--fs-base);margin-bottom:var(--sp-1)">{{ order.service.title }}</div>
+          <div style="font-size:var(--fs-xs);color:var(--text-muted);margin-bottom:var(--sp-2)">
+            {{ order.order_number }} · Freelancer: <strong>{{ order.freelancer.get_full_name|default:order.freelancer.username }}</strong>
+            {% if order.package %} · {{ order.package.get_tier_display }} paketi{% endif %}
+          </div>
+          <div style="display:flex;align-items:center;gap:var(--sp-3)">
+            <span style="font-size:11px;padding:3px 10px;border-radius:20px;font-weight:600;
+              {% if order.status == 'completed' %}background:rgba(34,197,94,.12);color:#22c55e;
+              {% elif order.status == 'active' %}background:rgba(59,130,246,.12);color:#3b82f6;
+              {% elif order.status == 'pending' %}background:rgba(234,179,8,.12);color:#ca8a04;
+              {% elif order.status == 'disputed' %}background:rgba(249,115,22,.12);color:#f97316;
+              {% elif order.status == 'cancelled' %}background:rgba(239,68,68,.12);color:#ef4444;
+              {% else %}background:rgba(168,85,247,.12);color:#a855f7;{% endif %}">
+              {{ order.get_status_display }}
+            </span>
+            <span style="font-size:var(--fs-xs);color:var(--text-muted)">{{ order.created_at|date:"d.m.Y" }}</span>
+            {% if order.delivery_date %}
+            <span style="font-size:var(--fs-xs);color:var(--text-muted)">⏱ {{ order.delivery_date|date:"d.m.Y" }} gacha</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align:right">
+        <div style="font-family:var(--font-display);font-size:var(--fs-2xl);font-weight:800;color:var(--brand-primary)">${{ order.amount }}</div>
+        <div style="font-size:var(--fs-xs);color:var(--text-muted);margin-bottom:var(--sp-3)">To'langan</div>
+
+        <!-- Actions -->
+        <div style="display:flex;flex-direction:column;gap:var(--sp-2)">
+          {% if order.status == 'active' %}
+          <!-- Complete order -->
+          <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="complete">
+            <input type="hidden" name="order_id" value="{{ order.id }}">
+            <button type="submit" class="btn btn-sm" style="width:100%;background:rgba(34,197,94,.12);color:#22c55e;border-color:rgba(34,197,94,.3)"
+                    onclick="return confirm('Buyurtmani tugallashni tasdiqlaysizmi?')">✅ Tasdiqlash</button>
+          </form>
+          <!-- Dispute -->
+          <button onclick="document.getElementById('dispute-{{ order.id }}').style.display='block'" class="btn btn-ghost btn-sm" style="width:100%">⚠️ Nizo</button>
+          <div id="dispute-{{ order.id }}" style="display:none;margin-top:var(--sp-2)">
+            <form method="POST">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="dispute">
+              <input type="hidden" name="order_id" value="{{ order.id }}">
+              <textarea name="reason" class="input" placeholder="Muammo sababini yozing..." style="width:100%;margin-bottom:var(--sp-2);resize:vertical" rows="3"></textarea>
+              <button type="submit" class="btn btn-sm" style="background:rgba(249,115,22,.12);color:#f97316;border-color:rgba(249,115,22,.3);width:100%">Nizo yuborish</button>
+            </form>
+          </div>
+          {% endif %}
+
+          {% if order.status == 'completed' %}
+            {% if not order.review %}
+            <!-- Leave review -->
+            <button onclick="document.getElementById('rev-{{ order.id }}').style.display='block'" class="btn btn-sm" style="width:100%;background:rgba(245,158,11,.12);color:#f59e0b;border-color:rgba(245,158,11,.3)">⭐ Baho yoz</button>
+            <div id="rev-{{ order.id }}" style="display:none;background:var(--neutral-50);border:1px solid var(--border);border-radius:var(--r-xl);padding:var(--sp-4);margin-top:var(--sp-2)">
+              <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="review">
+                <input type="hidden" name="order_id" value="{{ order.id }}">
+                <div style="display:flex;gap:var(--sp-2);margin-bottom:var(--sp-3)">
+                  {% for i in "12345" %}
+                  <label style="cursor:pointer;font-size:22px" title="{{ i }} yulduz">
+                    <input type="radio" name="rating" value="{{ i }}" style="display:none" {% if i == "5" %}checked{% endif %}>
+                    ⭐
+                  </label>
+                  {% endfor %}
+                </div>
+                <textarea name="comment" class="input" placeholder="Izoh yozing..." rows="3" style="width:100%;margin-bottom:var(--sp-2);resize:vertical" required></textarea>
+                <button type="submit" class="btn btn-primary btn-sm" style="width:100%">Baho yuborish</button>
+              </form>
+            </div>
+            {% else %}
+            <div style="font-size:11px;color:#f59e0b;text-align:center">⭐ Baho berildi</div>
+            {% endif %}
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{% else %}
+<div style="text-align:center;padding:var(--sp-20);background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-2xl)">
+  <div style="font-size:64px;margin-bottom:var(--sp-4)">📦</div>
+  <h2 style="font-size:var(--fs-2xl);font-weight:700;margin-bottom:var(--sp-3)">Hali buyurtma yo'q</h2>
+  <p style="color:var(--text-muted);margin-bottom:var(--sp-6)">Kerakli xizmatni toping va birinchi buyurtmangizni bering!</p>
+  <a href="{% url 'services' %}" class="btn btn-primary">🔍 Xizmat toping</a>
+</div>
+{% endif %}
+{% endblock %}

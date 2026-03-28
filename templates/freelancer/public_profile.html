@@ -1,0 +1,132 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>{{ fl.get_full_name|default:fl.username }} — FreelanceHub</title>
+  <link rel="stylesheet" href="{% static 'css/variables.css' %}">
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  <link rel="stylesheet" href="{% static 'css/layout.css' %}">
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+</head>
+<body>
+<header class="navbar">
+  <div class="navbar-inner">
+    <a href="{% url 'home' %}" class="navbar-logo"><div class="logo-mark">F</div><span class="logo-text">Freelance<span>Hub</span></span></a>
+    <div class="navbar-actions">
+      {% if user.is_authenticated %}<a href="{% url 'logout' %}" class="btn btn-ghost btn-sm">Chiqish</a>
+      {% else %}<a href="{% url 'login' %}" class="btn btn-ghost btn-sm">Kirish</a><a href="{% url 'register' %}" class="btn btn-primary btn-sm">Boshlash</a>{% endif %}
+    </div>
+  </div>
+</header>
+
+<div style="max-width:var(--content-max);margin:0 auto;padding:var(--sp-8)" class="page-fade-in">
+  <!-- Profile header -->
+  <div style="background:linear-gradient(135deg,#0a1a0a,#0d300d);border-radius:var(--r-3xl);padding:var(--sp-10);margin-bottom:var(--sp-8);position:relative;overflow:hidden">
+    <div style="position:absolute;right:-40px;top:-40px;width:300px;height:300px;border-radius:50%;background:rgba(34,197,94,.08)"></div>
+    <div style="display:flex;align-items:center;gap:var(--sp-6);position:relative">
+      {% if fp.avatar %}<img src="{{ fp.avatar.url }}" style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid rgba(107,232,144,.3)">
+      {% else %}<div class="avatar" style="width:96px;height:96px;font-size:36px;border:3px solid rgba(107,232,144,.2)">{{ fp.get_initials }}</div>{% endif %}
+      <div>
+        <div style="display:flex;align-items:center;gap:var(--sp-3);margin-bottom:var(--sp-1)">
+          <div style="font-family:var(--font-display);font-size:var(--fs-3xl);font-weight:800;color:#fff">{{ fl.get_full_name|default:fl.username }}</div>
+          {% if fp.is_verified %}<span style="background:rgba(34,197,94,.2);color:#6be890;font-size:12px;padding:3px 10px;border-radius:20px">✓ Tasdiqlangan</span>{% endif %}
+        </div>
+        {% if fp.badge %}<div style="font-size:var(--fs-sm);color:#6be890;margin-bottom:var(--sp-2)">🏆 {{ fp.badge_label }}</div>{% endif %}
+        {% if fp.bio %}<p style="color:rgba(255,255,255,.65);font-size:var(--fs-sm);max-width:480px;line-height:1.6">{{ fp.bio }}</p>{% endif %}
+        {% if fp.skills %}
+        <div style="display:flex;gap:var(--sp-2);flex-wrap:wrap;margin-top:var(--sp-3)">
+          {% for skill in fp.get_skills_list %}{% if skill.strip %}
+          <span style="font-size:11px;padding:3px 10px;border-radius:20px;background:rgba(34,197,94,.15);color:#6be890">{{ skill.strip }}</span>
+          {% endif %}{% endfor %}
+        </div>
+        {% endif %}
+      </div>
+      <div style="margin-left:auto;display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-4);text-align:center">
+        <div style="background:rgba(255,255,255,.06);border-radius:var(--r-xl);padding:var(--sp-4)">
+          <div style="font-family:var(--font-display);font-size:var(--fs-2xl);font-weight:800;color:#6be890">{{ fp.completed_orders }}</div>
+          <div style="font-size:var(--fs-xs);color:rgba(255,255,255,.5)">Buyurtma</div>
+        </div>
+        <div style="background:rgba(255,255,255,.06);border-radius:var(--r-xl);padding:var(--sp-4)">
+          <div style="font-family:var(--font-display);font-size:var(--fs-2xl);font-weight:800;color:#6be890">Lv.{{ fp.level }}</div>
+          <div style="font-size:var(--fs-xs);color:rgba(255,255,255,.5)">Daraja</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:2fr 1fr;gap:var(--sp-8);align-items:start">
+    <div>
+      <!-- Services -->
+      {% if services %}
+      <h2 style="font-size:var(--fs-2xl);font-weight:700;margin-bottom:var(--sp-6)">Xizmatlar</h2>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-4);margin-bottom:var(--sp-10)">
+        {% for svc in services %}
+        <a href="{% url 'service_detail' svc.id %}" style="text-decoration:none;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-2xl);overflow:hidden;display:block;transition:all .15s"
+           onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''">
+          <div style="height:110px;background:linear-gradient(135deg,#1a1a35,#0d0d20);display:flex;align-items:center;justify-content:center;font-size:40px">
+            {% if svc.cover_image %}<img src="{{ svc.cover_image.url }}" style="width:100%;height:100%;object-fit:cover">{% else %}{{ svc.category.icon|default:"💼" }}{% endif %}
+          </div>
+          <div style="padding:var(--sp-4)">
+            <div style="font-size:var(--fs-sm);font-weight:600;line-height:1.3;margin-bottom:var(--sp-2)">{{ svc.title|truncatechars:55 }}</div>
+            <div style="font-weight:800;color:var(--brand-primary)">${{ svc.starting_price }}</div>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- Portfolio -->
+      {% if portfolio %}
+      <h2 style="font-size:var(--fs-2xl);font-weight:700;margin-bottom:var(--sp-6)">Portfolio</h2>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-3);margin-bottom:var(--sp-10)">
+        {% for item in portfolio %}
+        <div style="border-radius:var(--r-xl);overflow:hidden;height:130px;background:var(--neutral-50)">
+          <img src="{{ item.image.url }}" style="width:100%;height:100%;object-fit:cover;transition:.3s" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform=''">
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- Reviews -->
+      {% if reviews %}
+      <h2 style="font-size:var(--fs-2xl);font-weight:700;margin-bottom:var(--sp-6)">Baholar</h2>
+      {% for rev in reviews %}
+      <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-xl);padding:var(--sp-5);margin-bottom:var(--sp-4)" class="animate-on-scroll">
+        <div style="display:flex;align-items:center;gap:var(--sp-3);margin-bottom:var(--sp-3)">
+          <div class="avatar" style="width:36px;height:36px;font-size:13px">{{ rev.reviewer.profile.get_initials }}</div>
+          <div>
+            <div style="font-weight:600;font-size:var(--fs-sm)">{{ rev.reviewer.get_full_name|default:rev.reviewer.username }}</div>
+            <div style="display:flex;gap:2px">{% for i in rev.stars_range %}<span style="color:#f59e0b;font-size:12px">★</span>{% endfor %}{% for i in rev.empty_stars_range %}<span style="color:var(--border);font-size:12px">★</span>{% endfor %}</div>
+          </div>
+          <div style="margin-left:auto;font-size:var(--fs-xs);color:var(--text-muted)">{{ rev.created_at|date:"d.m.Y" }}</div>
+        </div>
+        <p style="color:var(--text-secondary);font-size:var(--fs-sm);line-height:1.6">{{ rev.comment }}</p>
+      </div>
+      {% endfor %}
+      {% endif %}
+    </div>
+
+    <!-- Sidebar: Contact & Stats -->
+    <div style="position:sticky;top:var(--sp-6)">
+      <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-2xl);padding:var(--sp-6);margin-bottom:var(--sp-4)">
+        <h3 style="font-size:var(--fs-lg);font-weight:700;margin-bottom:var(--sp-5)">Statistika</h3>
+        {% for stat in fp.get_stats %}
+        <div style="display:flex;justify-content:space-between;padding:var(--sp-2) 0;border-bottom:1px solid var(--border);font-size:var(--fs-sm)">
+          <span style="color:var(--text-muted)">{{ stat.label }}</span>
+          <span style="font-weight:600">{{ stat.value }}</span>
+        </div>
+        {% endfor %}
+      </div>
+
+      {% if user.is_authenticated and user_profile.role == 'client' %}
+      <a href="{% url 'chat' %}?u={{ fl.id }}" class="btn btn-primary" style="width:100%;text-align:center;display:block;margin-bottom:var(--sp-3)">💬 Xabar yuborish</a>
+      {% elif not user.is_authenticated %}
+      <a href="{% url 'login' %}" class="btn btn-primary" style="width:100%;text-align:center;display:block">Kirish va bog'lanish</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+<script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>
